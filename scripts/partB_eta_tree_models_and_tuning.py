@@ -354,7 +354,7 @@ minutes and its validation RMSE was **{_metric(random_best_val_rmse)}** minutes.
 
 ## Experiment log summary
 
-`reports/eta_experiment_log.csv` contains **{log_rows}** meaningful exploratory rows with the
+`experiments/experiment_log.csv` contains **{log_rows}** meaningful exploratory rows with the
 required columns. Every row uses the SHA-256 of `data/train.csv` as `data_version`; all test
 metric cells are blank, and no `FINAL` row is present. Validation RMSE values use the one
 Task 5 split. Search selection uses CV RMSE from the training portion only.
@@ -597,7 +597,7 @@ def main() -> None:
     assert log["data_version"].eq(data_version).all()
     assert log[["test_rmse", "test_mae", "test_r2"]].eq("").all().all()
     assert not log["run_id"].eq("FINAL").any()
-    log_path = ROOT / "reports" / "eta_experiment_log.csv"
+    log_path = ROOT / "experiments" / "experiment_log.csv"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log.to_csv(log_path, index=False)
 

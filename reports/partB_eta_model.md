@@ -258,7 +258,7 @@ minutes and its validation RMSE was **6.083631** minutes.
 
 ## Experiment log summary
 
-`reports/eta_experiment_log.csv` contains **31** meaningful exploratory rows with the
+`experiments/experiment_log.csv` contains **31** meaningful exploratory rows with the
 required columns. Every row uses the SHA-256 of `data/train.csv` as `data_version`; all test
 metric cells are blank, and no `FINAL` row is present. Validation RMSE values use the one
 Task 5 split. Search selection uses CV RMSE from the training portion only.
@@ -271,3 +271,95 @@ The existing B1 results remain unchanged. B1 linear regression reported 5-fold C
 the tree-model validation results above are held-out validation results from the shared 80/20
 split and are not directly interchangeable with B1's cross-validation estimates. No test metric
 was used to select any Task 5–6 model.
+
+## B3 final model selection
+
+The final candidate was selected using CV RMSE only from the existing B2 randomized-search
+rows. The selected model is the CV-best XGBoost configuration, not the configuration with the
+lowest validation RMSE. Its recorded CV RMSE was **6.085524** and its recorded
+shared-split validation RMSE was **6.083631** minutes. The selected parameters were
+`{"colsample_bytree": 0.8, "learning_rate": 0.08, "max_depth": 2, "min_child_weight": 1, "n_estimators": 320, "subsample": 0.9}`. The validation fit was independently reproduced at **6.083631**
+minutes before refitting on all training rows. No test result was used for model selection.
+
+## B3 test-set residual analysis
+
+The complete final pipeline was refit on all 9,568 training rows, serialized, and verified before
+the held-out test data was read. The test set was read once and one prediction array was reused for
+all metrics and segment analyses. Residuals are defined as actual delivery time minus predicted
+delivery time.
+
+| Metric | Value |
+| --- | ---: |
+| Residual mean (minutes) | 0.046539 |
+| Residual standard deviation (minutes) | 6.172114 |
+| Test RMSE (minutes) | 6.170999 |
+| Test MAE (minutes) | 4.712842 |
+| Test R² | 0.824942 |
+
+## RMSE by city
+
+| City | Rows | RMSE (minutes) |
+| --- | --- | --- |
+| Bengaluru | 518 | 5.934454 |
+| Delhi | 450 | 5.998661 |
+| Hyderabad | 426 | 6.029246 |
+| Mumbai | 525 | 6.089110 |
+| Pune | 473 | 6.773800 |
+
+## RMSE by distance band, including missing distance
+
+The analysis bands are short (`distance_km <= 2`), medium (`2 < distance_km <= 5`),
+and long (`distance_km > 5`). The long band combines the feature builder's existing `far` and
+`very_far` categories; the model feature builder was not changed. Missing distances are retained
+as a separate group.
+
+| Distance group | Rows | RMSE (minutes) | Residual std (minutes) |
+| --- | --- | --- | --- |
+| short | 540 | 5.034775 | 5.021686 |
+| medium | 1075 | 5.438114 | 5.440038 |
+| long | 686 | 6.333103 | 6.336950 |
+| distance missing | 91 | 14.101895 | 14.173640 |
+
+The measured distance-group results above are used to state whether error spread widens with
+distance. Overall test RMSE is 6.170999 minutes, while MAE is 4.712842 minutes. Errors increase across the observed distance bands, with the missing-distance segment showing substantially higher prediction error. Limitations include reliance on static restaurant metadata and the possibility that the
+least reliable segment is represented by relatively few orders, especially the missing-distance
+group.
+
+## B3 final test metrics and 30% improvement criterion
+
+The documented baseline test RMSE is **14.749624** minutes. The required threshold
+is **10.324737** minutes (`baseline_test_RMSE * 0.70`). The final test RMSE is
+**6.170999** minutes, so the 30% improvement criterion is **met**.
+
+## Final artifact details
+
+The complete pipeline is saved at `models/eta_pipeline.joblib` with `build_features` as its first
+step, the preprocessing transformer, and the final estimator. It contains the full-training
+restaurant frequency dictionary in the feature transformer's `kw_args`.
+
+| Artifact property | Value |
+| --- | --- |
+| Path | `models/eta_pipeline.joblib` |
+| Size (bytes) | 39794 |
+| Size (MB, decimal) | 0.039794 |
+| SHA-256 | `e6d1d06cb47e63fdbbaf3741be74dc54390040fb1a1a7c92825fcdbb4ce72634` |
+| Under 25 MiB | **True** |
+
+The project must be deployed with `data/restaurants.csv` and the importable `src.features` module.
+Joblib/pickle artifacts must never be loaded from untrusted sources.
+
+## Five-row reload verification
+
+The saved artifact was loaded without refitting. Its first step was verified as
+`feature_builder`, and it produced five finite predictions from the already-loaded test dataframe:
+
+`51.332638, 50.018223, 59.282402, 41.801075, 48.703960`
+
+## Experiment log and reproducibility
+
+The canonical experiment log is `experiments/experiment_log.csv`. The existing 31 exploratory rows
+were preserved with blank test metrics, and exactly one `FINAL` row was appended. The final row
+retains the selected CV RMSE, the shared-split validation RMSE from before full-training refit,
+and the one-time final test metrics. Reproduce B3 from the repository root with:
+
+`PYTHONPATH=. python scripts/partB_eta_final_model.py`
