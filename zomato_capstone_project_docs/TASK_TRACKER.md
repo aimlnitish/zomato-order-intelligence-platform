@@ -22,7 +22,7 @@ Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED
 | WP2-03 | ETA residual analysis and artefact | Codex | WP2-02 | VERIFIED | ETA report and `models/eta_pipeline.joblib` |
 | WP3-01 | Cancellation imbalance/leakage/logistic/CV | Codex | WP1/WP2-01 | VERIFIED | C1/C2 scripts, report, and CV CSV |
 | WP3-02 | Tree pruning, cost threshold, SHAP | Codex | WP3-01 | VERIFIED | C2/C3 report, threshold JSON/CSV, SHAP verification |
-| WP3-03 | PyTorch challenger | Codex | WP3-02 | VERIFIED | `scripts/partB_neural_challenger.py`, `models/cancel_mlp.pt`, `reports/partB_neural_challenger.md`; checkpoint reload assertion |
+| WP3-03 | PyTorch challenger | Codex | WP3-02 | VERIFIED | 30 inputs; hidden 64/32 with BatchNorm before ReLU; 4,289 parameters; `scripts/partB_neural_challenger.py`, `models/cancel_mlp.pt`, `reports/partB_neural_challenger.md`; checkpoint reload assertion |
 | WP4-01 | Segmentation and PCA | Codex | WP0 | NOT STARTED | K=2..7 metrics |
 | WP4-02 | Anomaly detection and recommender | Codex | WP1/WP4-01 | NOT STARTED | Metrics and top-5 lists |
 | WP5-01 | Triage prompts and evaluation | Codex | WP0 | NOT STARTED | Exactly 100 tickets |

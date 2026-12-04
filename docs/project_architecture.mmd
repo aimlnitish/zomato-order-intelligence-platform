@@ -11,8 +11,8 @@ flowchart TD
     F --> F1[models/cancel_pipeline.joblib]
     F --> G[OOF threshold selection]
     G --> G1[models/cancel_threshold.json<br/>application threshold 0.10]
-    D --> H[PyTorch neural challenger<br/>Tasks 17-21]
-    H --> H1[models/cancel_mlp.pt<br/>challenger only]
+    D --> H[PyTorch neural challenger<br/>30 inputs → 64 → 32 → 1 logit<br/>BatchNorm before ReLU]
+    H --> H1[models/cancel_mlp.pt<br/>4,289 parameters; challenger only]
 
     E1 --> I[Part E API<br/>PLANNED]
     F1 --> I

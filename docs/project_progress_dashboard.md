@@ -31,6 +31,7 @@ This dashboard records implementation evidence, not a fabricated completion perc
 - Final cancellation pipeline: `models/cancel_pipeline.joblib`, with `build_features` as its first step.
 - Neural challenger: 4,289 parameters, best validation PR-AUC `0.212802`, checkpoint `models/cancel_mlp.pt`, and test comparison in `reports/partB_neural_challenger.md`.
 - Final cancellation comparison: Stage 2 Logistic Regression test PR-AUC `0.247160`, recall `0.528662`, cost `₹5,894.65`/1,000; neural challenger PR-AUC `0.242167`, recall `0.331210`, cost `₹6,358.70`/1,000. Logistic Regression remains selected.
+- Neural architecture: 30 inputs → Linear(64) → BatchNorm → ReLU → Linear(32) → BatchNorm → ReLU → one output logit. The neural model is an experimental challenger and does not replace the Stage 2 pipeline or threshold artifact.
 
 ## Current repository scope
 

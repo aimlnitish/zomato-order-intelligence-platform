@@ -24,6 +24,8 @@ The final cancellation candidate is default `LogisticRegression`, selected by me
 
 The final Stage 3 comparison kept Logistic Regression selected: Stage 2 achieved test PR-AUC `0.247160`, recall `0.528662`, and cost `₹5,894.65` per 1,000 orders, compared with the neural challenger at PR-AUC `0.242167`, recall `0.331210`, and cost `₹6,358.70`. The neural model had higher precision (`0.230088` versus `0.192575`), but its added complexity did not offset the lower PR-AUC, recall, and higher operating cost.
 
+The neural challenger uses 30 preprocessed inputs, hidden layers of 64 and 32 units with BatchNorm before ReLU in each hidden layer, and one output logit. It has 4,289 parameters and is saved as a state dict at `models/cancel_mlp.pt`; it is an experimental comparison and does not replace the Stage 2 pipeline or `models/cancel_threshold.json`.
+
 ## Environment and reproduction
 
 Run commands from the repository root with the project-local environment. The pinned stack is Python 3.12 with NumPy, pandas, SciPy, scikit-learn, imbalanced-learn, XGBoost, SHAP, joblib, PyTorch, FastAPI, Uvicorn, Pydantic, ChromaDB, and rank-bm25.
