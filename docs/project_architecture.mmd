@@ -1,0 +1,23 @@
+flowchart TD
+    A[Generated source data<br/>orders, restaurants, customers,<br/>interactions, tickets, help centre]
+    B[Part A cleaning and audit]
+    C[Cleaned train.csv and test.csv<br/>shared stratified split]
+    D[Shared build_features<br/>training-derived restaurant frequencies]
+    A --> B --> C --> D
+
+    D --> E[ETA preprocessing and selected model]
+    E --> E1[models/eta_pipeline.joblib]
+    D --> F[Cancellation preprocessing<br/>default LogisticRegression]
+    F --> F1[models/cancel_pipeline.joblib]
+    F --> G[OOF threshold selection]
+    G --> G1[models/cancel_threshold.json<br/>application threshold 0.10]
+
+    D -.-> H[Part B Stage 3 neural challenger<br/>PLANNED]
+    E1 --> I[Part E API<br/>PLANNED]
+    F1 --> I
+    G1 --> I
+    C --> J[Part C customer intelligence,<br/>anomaly detection, recommender<br/>PLANNED]
+    K[Support tickets and help-centre corpus<br/>Part D planned] --> L[Support assistant / RAG<br/>PLANNED]
+    J -.-> I
+    L -.-> I
+    I --> M[MLOps, guardrails, monitoring<br/>and responsible AI<br/>PLANNED]

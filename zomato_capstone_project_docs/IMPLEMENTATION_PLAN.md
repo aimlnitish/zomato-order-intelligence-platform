@@ -18,6 +18,20 @@
 | WP6 | API/MLOps/responsible AI | WP2, WP3, WP5 | API parity, gates, monitoring, drift, fairness |
 | WP7 | Full reproduction and submission | All | Fresh-clone run, complete `main`, final README |
 
+## Current implementation status — 3 December 2026
+
+| Work package | Status | Evidence / next action |
+|---|---|---|
+| WP0 | VERIFIED | Repository, environment, generator, and planning documents exist |
+| WP1 | VERIFIED | Part A scripts and `reports/partA_data_audit.md` |
+| WP2 | VERIFIED | ETA reports, experiment log, and `models/eta_pipeline.joblib` |
+| WP3 Stage 2 | VERIFIED | Cancellation Tasks 9–16, `models/cancel_pipeline.joblib`, and `models/cancel_threshold.json` |
+| WP3 Stage 3 | PENDING | Implement the PyTorch neural challenger |
+| WP4 | PENDING | Part C customer intelligence |
+| WP5 | PENDING | Part D support assistant and RAG |
+| WP6 | PENDING | Part E API, MLOps, and responsible AI |
+| WP7 | IN PROGRESS | Documentation update underway; model cards, decisions, fresh-clone reproduction, and Git audit remain |
+
 ## Daily schedule
 | Day/date | Focus | Deliverable |
 |---|---|---|
@@ -27,9 +41,9 @@
 | 4 — Dec 4 | ETA features, baseline, linear/KNN | ETA intermediate report |
 | 5 — Dec 5 | Ridge/Lasso/ElasticNet, RF, XGBoost | ETA candidate results |
 | 6 — Dec 6 | Searches, experiment log, final ETA model, residuals | Part B Stage 1 complete |
-| 7 — Dec 7 | Cancellation baselines, leakage, logistic, CV comparison | Stage 2 candidate table |
-| 8 — Dec 8 | Tree/pruning, cost threshold, SHAP | Cancellation pipeline and threshold |
-| 9 — Dec 9 | PyTorch challenger and model comparison | Stage 3 complete |
+| 7 — Dec 7 | Cancellation baselines, leakage, logistic, CV comparison | Completed: Stage 2 candidate table |
+| 8 — Dec 8 | Tree/pruning, cost threshold, SHAP | Completed: cancellation pipeline and threshold |
+| 9 — Dec 9 | PyTorch challenger and model comparison | Pending |
 | 10 — Dec 10 | KMeans, Dunn, profiles, PCA | Part C segmentation |
 | 11 — Dec 11 | Anomaly methods and recommender | Part C complete |
 | 12 — Dec 12 | Triage prompts, local/stub evaluation, embeddings/index | Part D triage and index |

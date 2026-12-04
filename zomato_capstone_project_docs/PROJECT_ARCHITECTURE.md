@@ -1,17 +1,18 @@
 # Project Architecture — Zomato Order Intelligence Platform
 
 ## Status
-**Approved baseline architecture**, subject to no change in mandatory assignment requirements. Implementation is not authorized until the project owner explicitly starts it.
+**Approved baseline architecture.** Part A and Part B Stages 1–2 are implemented; Part B Stage 3 and Parts C–E remain planned.
 
 ## Architecture decision
 Use a **modular monolith**: one Python repository, reusable importable modules, runnable scripts per Part, and one FastAPI application. Do not use microservices, hosted databases, paid APIs, experiment-tracking SaaS or cloud infrastructure. This directly matches the single-repository submission and minimizes integration overhead.
 
 ## Logical data flow
 1. `data/generate_data.py` creates the deterministic synthetic inputs.
-2. Part A cleans `orders.csv`, asserts data quality, creates one stratified train/test split, training-only outlier flags/imputation, audit tables and reports.
+2. Part A cleans `orders.csv`, asserts data quality, creates one stratified train/test split, training-only outlier flags/imputation, audit tables and reports. The resulting `data/train.csv`, `data/test.csv`, `data/train_imputed.csv`, and `data/test_imputed.csv` are the shared Part B inputs.
 3. Part B consumes the exact Part A split:
-   - ETA pipeline and report.
-   - Cancellation pipeline, OOF cost threshold and report.
+   - ETA pipeline and report; saved as `models/eta_pipeline.joblib`.
+   - Cancellation pipeline and report; saved as `models/cancel_pipeline.joblib`.
+   - OOF cost threshold; saved separately as `models/cancel_threshold.json` and applied by the future application layer.
    - PyTorch neural challenger using Stage 2 preprocessing.
 4. Part C consumes customer, cleaned orders, anomaly truth and interactions.
 5. Part D consumes tickets, help-center corpus and golden set; builds local retrieval index, triage and guarded answer functions.
