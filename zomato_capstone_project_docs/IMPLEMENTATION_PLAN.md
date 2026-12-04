@@ -26,7 +26,7 @@
 | WP1 | VERIFIED | Part A scripts and `reports/partA_data_audit.md` |
 | WP2 | VERIFIED | ETA reports, experiment log, and `models/eta_pipeline.joblib` |
 | WP3 Stage 2 | VERIFIED | Cancellation Tasks 9–16, `models/cancel_pipeline.joblib`, and `models/cancel_threshold.json` |
-| WP3 Stage 3 | PENDING | Implement the PyTorch neural challenger |
+| WP3 Stage 3 | VERIFIED | PyTorch challenger, checkpoint reload, validation threshold, and test comparison |
 | WP4 | PENDING | Part C customer intelligence |
 | WP5 | PENDING | Part D support assistant and RAG |
 | WP6 | PENDING | Part E API, MLOps, and responsible AI |
@@ -43,7 +43,7 @@
 | 6 — Dec 6 | Searches, experiment log, final ETA model, residuals | Part B Stage 1 complete |
 | 7 — Dec 7 | Cancellation baselines, leakage, logistic, CV comparison | Completed: Stage 2 candidate table |
 | 8 — Dec 8 | Tree/pruning, cost threshold, SHAP | Completed: cancellation pipeline and threshold |
-| 9 — Dec 9 | PyTorch challenger and model comparison | Pending |
+| 9 — Dec 9 | PyTorch challenger and model comparison | Completed: Stage 3 report and checkpoint |
 | 10 — Dec 10 | KMeans, Dunn, profiles, PCA | Part C segmentation |
 | 11 — Dec 11 | Anomaly methods and recommender | Part C complete |
 | 12 — Dec 12 | Triage prompts, local/stub evaluation, embeddings/index | Part D triage and index |
@@ -52,7 +52,7 @@
 | 15 — Dec 15 | Drift, fairness, privacy, docs, full end-to-end run | Feature-complete candidate |
 | Dec 16–20 | Buffer, fresh-clone reproduction, defect fixes, Git audit, submission | Final public `main` |
 
-Parts C and D may be developed after WP0 and in parallel at the planning level, but only one coding agent modifies the repository at a time. Integrate early; do not defer integration to the end.
+Parts C and D may be developed after WP0 and in parallel at the planning level, but only one coding agent modifies the repository at a time. Integrate early; do not defer integration to the end. Part C is the next major implementation workstream.
 
 ## Daily execution loop
 1. Confirm scope and dependencies for the next module.

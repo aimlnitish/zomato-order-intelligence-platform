@@ -1,7 +1,7 @@
 # Project Architecture — Zomato Order Intelligence Platform
 
 ## Status
-**Approved baseline architecture.** Part A and Part B Stages 1–2 are implemented; Part B Stage 3 and Parts C–E remain planned.
+**Approved baseline architecture.** Part A and Part B Tasks 1–21 are implemented; Parts C–E remain planned.
 
 ## Architecture decision
 Use a **modular monolith**: one Python repository, reusable importable modules, runnable scripts per Part, and one FastAPI application. Do not use microservices, hosted databases, paid APIs, experiment-tracking SaaS or cloud infrastructure. This directly matches the single-repository submission and minimizes integration overhead.
@@ -13,7 +13,7 @@ Use a **modular monolith**: one Python repository, reusable importable modules, 
    - ETA pipeline and report; saved as `models/eta_pipeline.joblib`.
    - Cancellation pipeline and report; saved as `models/cancel_pipeline.joblib`.
    - OOF cost threshold; saved separately as `models/cancel_threshold.json` and applied by the future application layer.
-   - PyTorch neural challenger using Stage 2 preprocessing.
+   - PyTorch neural challenger using Stage 2 preprocessing; saved as `models/cancel_mlp.pt` and retained as a challenger rather than the selected production model.
 4. Part C consumes customer, cleaned orders, anomaly truth and interactions.
 5. Part D consumes tickets, help-center corpus and golden set; builds local retrieval index, triage and guarded answer functions.
 6. Part E loads saved Part B pipelines and Part D functions in one FastAPI app; adds release gates, monitoring, drift and fairness checks.

@@ -11,11 +11,13 @@ flowchart TD
     F --> F1[models/cancel_pipeline.joblib]
     F --> G[OOF threshold selection]
     G --> G1[models/cancel_threshold.json<br/>application threshold 0.10]
+    D --> H[PyTorch neural challenger<br/>Tasks 17-21]
+    H --> H1[models/cancel_mlp.pt<br/>challenger only]
 
-    D -.-> H[Part B Stage 3 neural challenger<br/>PLANNED]
     E1 --> I[Part E API<br/>PLANNED]
     F1 --> I
     G1 --> I
+    H1 -.-> I
     C --> J[Part C customer intelligence,<br/>anomaly detection, recommender<br/>PLANNED]
     K[Support tickets and help-centre corpus<br/>Part D planned] --> L[Support assistant / RAG<br/>PLANNED]
     J -.-> I

@@ -1,6 +1,6 @@
 # Task Tracker
 
-**Project status:** Part A and Part B Stages 1–2 verified; Part B Stage 3 and Parts C–E pending.  
+**Project status:** Part A and Part B Tasks 1–21 verified; Part C and later work pending.
 **Target completion:** 15 Dec 2026. **Official deadline:** 20 Dec 2026, 11:59 PM IST.
 
 Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED`, `DEFERRED (approved fallback)`. A task is VERIFIED only with execution evidence.
@@ -22,7 +22,7 @@ Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED
 | WP2-03 | ETA residual analysis and artefact | Codex | WP2-02 | VERIFIED | ETA report and `models/eta_pipeline.joblib` |
 | WP3-01 | Cancellation imbalance/leakage/logistic/CV | Codex | WP1/WP2-01 | VERIFIED | C1/C2 scripts, report, and CV CSV |
 | WP3-02 | Tree pruning, cost threshold, SHAP | Codex | WP3-01 | VERIFIED | C2/C3 report, threshold JSON/CSV, SHAP verification |
-| WP3-03 | PyTorch challenger | Codex | WP3-02 | NOT STARTED | Checkpoint reload assertion |
+| WP3-03 | PyTorch challenger | Codex | WP3-02 | VERIFIED | `scripts/partB_neural_challenger.py`, `models/cancel_mlp.pt`, `reports/partB_neural_challenger.md`; checkpoint reload assertion |
 | WP4-01 | Segmentation and PCA | Codex | WP0 | NOT STARTED | K=2..7 metrics |
 | WP4-02 | Anomaly detection and recommender | Codex | WP1/WP4-01 | NOT STARTED | Metrics and top-5 lists |
 | WP5-01 | Triage prompts and evaluation | Codex | WP0 | NOT STARTED | Exactly 100 tickets |
@@ -31,7 +31,7 @@ Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED
 | WP6-01 | FastAPI and API parity checks | Codex | WP2/WP3/WP5 | NOT STARTED | TestClient startup and 1e-9 parity |
 | WP6-02 | Docker and release gates | Codex | WP6-01 | NOT STARTED | Pass/fail evidence |
 | WP6-03 | Logging, metrics, drift, fairness, privacy | Codex | WP6-01 | NOT STARTED | 200 requests and required tables |
-| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | IN PROGRESS | Part A/Part B reports and README updated; later model cards/decisions pending |
+| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | IN PROGRESS | Part A/Part B reports and README updated; Part C–E model cards/decisions remain pending |
 | WP7-02 | Fresh clone full reproduction | Codex | All | NOT STARTED | Verification log |
 | WP7-03 | Git audit and public `main` submission | Project owner | WP7-02 | NOT STARTED | >=12 commits / >=8 dates |
 

@@ -16,7 +16,7 @@ This dashboard records implementation evidence, not a fabricated completion perc
 | Part A — Tasks A1–A2 | 🟢 Complete | `scripts/partA_clean_and_audit.py`, `scripts/partA_analysis.py`, `reports/partA_data_audit.md` |
 | Part B Stage 1 — ETA Tasks 1–8 | 🟢 Complete | ETA scripts, `reports/partB_eta_model.md`, `models/eta_pipeline.joblib` |
 | Part B Stage 2 — cancellation Tasks 9–16 | 🟢 Complete | Cancellation scripts, `reports/partB_cancel_risk.md`, pipeline and threshold artifacts |
-| Part B Stage 3 — neural challenger | ⚪ Pending | No neural challenger implementation yet |
+| Part B Stage 3 — neural challenger Tasks 17–21 | 🟢 Complete | `scripts/partB_neural_challenger.py`, `reports/partB_neural_challenger.md`, `models/cancel_mlp.pt` |
 | Part C — customer intelligence | ⚪ Pending | Not started |
 | Part D — support assistant and RAG | ⚪ Pending | Not started |
 | Part E — API, MLOps and responsible AI | ⚪ Pending | Not started |
@@ -29,17 +29,18 @@ This dashboard records implementation evidence, not a fabricated completion perc
 - Cancellation threshold: `reports/cancel_threshold_sweep.csv` and `models/cancel_threshold.json` with application threshold `0.10`.
 - Cancellation explainability: Task 15 SHAP evidence in `reports/partB_cancel_risk.md`.
 - Final cancellation pipeline: `models/cancel_pipeline.joblib`, with `build_features` as its first step.
+- Neural challenger: 4,289 parameters, best validation PR-AUC `0.212802`, checkpoint `models/cancel_mlp.pt`, and test comparison in `reports/partB_neural_challenger.md`.
+- Final cancellation comparison: Stage 2 Logistic Regression test PR-AUC `0.247160`, recall `0.528662`, cost `₹5,894.65`/1,000; neural challenger PR-AUC `0.242167`, recall `0.331210`, cost `₹6,358.70`/1,000. Logistic Regression remains selected.
 
 ## Current repository scope
 
-The completed system is an offline Part A/Part B modelling workflow. No API, support assistant, RAG index, customer intelligence module, anomaly detector, recommender, neural challenger, MLOps, fairness, or deployment implementation is complete.
+The completed system is an offline Part A/Part B modelling workflow, including the neural challenger. No API, support assistant, RAG index, customer intelligence module, anomaly detector, recommender, MLOps, fairness, or deployment implementation is complete.
 
 ## Planned remaining sequence
 
-1. Part B Stage 3 neural challenger.
-2. Part C customer segmentation, anomaly detection, and recommender.
-3. Part D triage, retrieval, RAG, guardrails, and evaluation.
-4. Part E API, Docker, release gates, monitoring, drift, fairness, privacy, and model cards.
-5. Fresh-clone reproduction, Git audit, and submission.
+1. Part C customer segmentation, anomaly detection, and recommender.
+2. Part D triage, retrieval, RAG, guardrails, and evaluation.
+3. Part E API, Docker, release gates, monitoring, drift, fairness, privacy, and model cards.
+4. Fresh-clone reproduction, Git audit, and submission.
 
 The assignment requirement of at least 12 meaningful commits across at least 8 calendar days remains visible in the planning documents and is not claimed complete here.
