@@ -24,7 +24,7 @@ Training used `BCEWithLogitsLoss(pos_weight=14.277445)`, where `pos_weight = 715
 
 ## Validation split and training configuration
 
-The training DataLoader used batch size 256, `shuffle=True`, and `drop_last=True` to avoid a one-sample BatchNorm batch. It processed **7680** rows per epoch from the 7654 training rows. Validation used batch size 256, `shuffle=False`, all 1914 rows, and `torch.no_grad()`. Each training batch followed `zero_grad -> forward -> loss -> backward -> optimizer.step`.
+The training DataLoader used batch size 256, `shuffle=True`, and `drop_last=False`. It processed **7654** rows per epoch, including the final batch of **230** rows. Validation used batch size 256, `shuffle=False`, all 1914 rows, and `torch.no_grad()`.
 
 ## Epoch-by-epoch training history table
 
@@ -67,13 +67,10 @@ Both models were evaluated on the same untouched `data/test.csv` rows. Stage 2 u
 | --- | --- | --- | --- | --- | --- |
 | Stage 2 selected model | 0.10 | 0.247160 | 0.192575 | 0.528662 | ₹5894.65 |
 | PyTorch neural network | 0.72 | 0.242167 | 0.230088 | 0.331210 | ₹6358.70 |
-|  |  |  |  |  |  |
-| Neural validation threshold | 0.72 | cost ₹6081.50/1,000 | P=0.263804 | R=0.344000 | validation only |
-|  |  |  |  |  |  |
 
 ## Recommendation (maximum 150 words)
 
-Retain the Stage 2 logistic model as the production candidate. On the untouched test set it achieves PR-AUC 0.247, precision 0.193, recall 0.529, and cost ₹5895/1,000, versus the neural network's PR-AUC 0.242, precision 0.230, recall 0.331, and cost ₹6359/1,000. The logistic model is simpler to inspect, already has SHAP-independent feature documentation, and is easier to maintain. The neural network is a useful challenger and may offer a different operating trade-off, but its added training and checkpoint complexity is not justified by these measured results. Both thresholds were fixed without test-label selection.
+Retain the Stage 2 logistic model as the production candidate. On the untouched test set it achieves PR-AUC 0.247, precision 0.193, recall 0.529, and cost ₹5895/1,000, versus the neural network's PR-AUC 0.242, precision 0.230, recall 0.331, and cost ₹6359/1,000. The logistic model is simpler to inspect, already has documented feature contributions and simpler model behaviour, and is easier to maintain. The neural network is a useful challenger and may offer a different operating trade-off, but its added training and checkpoint complexity is not justified by these measured results. Both thresholds were fixed without test-label selection.
 
 ## Limitations and reproducibility details
 

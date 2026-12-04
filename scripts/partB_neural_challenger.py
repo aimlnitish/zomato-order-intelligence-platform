@@ -248,7 +248,7 @@ Training used `BCEWithLogitsLoss(pos_weight={pos_weight_value:.6f})`, where `pos
 
 ## Validation split and training configuration
 
-The training DataLoader used batch size 256, `shuffle=True`, and `drop_last=True` to avoid a one-sample BatchNorm batch. It processed **{len(train_loader) * BATCH_SIZE}** rows per epoch from the {len(x_fit)} training rows. Validation used batch size 256, `shuffle=False`, all {len(x_valid)} rows, and `torch.no_grad()`. Each training batch followed `zero_grad -> forward -> loss -> backward -> optimizer.step`.
+The training DataLoader used batch size 256, `shuffle=True`, and `drop_last=False`. It processed **{len(x_fit)}** rows per epoch, including the final batch of **{len(x_fit) % BATCH_SIZE}** rows. Validation used batch size 256, `shuffle=False`, all {len(x_valid)} rows, and `torch.no_grad()`.
 
 ## Epoch-by-epoch training history table
 
