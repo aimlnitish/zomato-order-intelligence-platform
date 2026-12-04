@@ -1,0 +1,13 @@
+{
+  "threshold": 0.1,
+  "selection_method": "minimum OOF cost per 1,000 orders; ties by higher recall then higher threshold",
+  "positive_class": 1,
+  "false_negative_cost_inr": 120,
+  "false_positive_cost_inr": 15,
+  "random_state": 42,
+  "cv_folds": 5,
+  "oof_cost_per_1000": 6170.568561872909,
+  "oof_precision": 0.1811764705882353,
+  "oof_recall": 0.49201277955271566,
+  "oof_f1": 0.2648323301805675
+}
