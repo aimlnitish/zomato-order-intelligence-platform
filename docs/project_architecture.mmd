@@ -18,8 +18,11 @@ flowchart TD
     F1 --> I
     G1 --> I
     H1 -.-> I
-    C --> J[Part C customer intelligence,<br/>anomaly detection, recommender<br/>PLANNED]
-    K[Support tickets and help-centre corpus<br/>Part D planned] --> L[Support assistant / RAG<br/>PLANNED]
+    C --> J[Part C customer intelligence<br/>K=3 segmentation, anomalies,<br/>item recommendations — COMPLETE]
+    J --> J1[reports/partC_customer_intelligence.md<br/>13 tests passing]
+    K[Support tickets, help-centre corpus,<br/>golden set and OOS questions<br/>Part D Tasks 1–4 COMPLETE] --> L[Support assistant / grounded retrieval<br/>triage, Chroma index, retrievers,<br/>threshold guardrail — COMPLETE]
+    L --> L1[reports/partD_support_assistant.md]
+    L -.-> L2[Part D Tasks 5–6<br/>guards and judge — PLANNED]
     J -.-> I
     L -.-> I
     I --> M[MLOps, guardrails, monitoring<br/>and responsible AI<br/>PLANNED]

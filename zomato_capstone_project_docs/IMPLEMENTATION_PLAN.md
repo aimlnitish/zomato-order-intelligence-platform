@@ -14,7 +14,7 @@
 | WP2 | ETA regression | WP1 | ETA report, FINAL log row, model <25MB |
 | WP3 | Cancellation + neural | WP1; reuse features | Stage 2 and 3 assertions, saved models/threshold |
 | WP4 | Customer intelligence | WP0/WP1 | Part C report and all comparisons |
-| WP5 | Support assistant | WP0 | Part D index, retriever, guardrails, evaluation |
+| WP5 | Support assistant | WP0 | Part D triage/index/retrieval/grounded-answer work; Tasks 5–6 guards and judge remain |
 | WP6 | API/MLOps/responsible AI | WP2, WP3, WP5 | API parity, gates, monitoring, drift, fairness |
 | WP7 | Full reproduction and submission | All | Fresh-clone run, complete `main`, final README |
 
@@ -27,10 +27,11 @@
 | WP2 | VERIFIED | ETA reports, experiment log, and `models/eta_pipeline.joblib` |
 | WP3 Stage 2 | VERIFIED | Cancellation Tasks 9–16, `models/cancel_pipeline.joblib`, and `models/cancel_threshold.json` |
 | WP3 Stage 3 | VERIFIED | PyTorch challenger, checkpoint reload, validation threshold, and test comparison |
-| WP4 | PENDING | Part C customer intelligence |
-| WP5 | PENDING | Part D support assistant and RAG |
+| WP4 | VERIFIED | Part C segmentation, anomaly detection, item-based recommendation, report, and 13 automated tests |
+| WP5 Tasks 1–4 | VERIFIED | Triage, 18-document Chroma index, four retrievers, grounded answers, OOS threshold sweep, and reports/tests |
+| WP5 Tasks 5–6 | PENDING | Input/output guards, harmful-content handling, and judge evaluation |
 | WP6 | PENDING | Part E API, MLOps, and responsible AI |
-| WP7 | IN PROGRESS | Documentation update underway; model cards, decisions, fresh-clone reproduction, and Git audit remain |
+| WP7 | IN PROGRESS | Documentation update underway; Part D Tasks 5–6, Part E, model cards, decisions, fresh-clone reproduction, and Git audit remain |
 
 ## Daily schedule
 | Day/date | Focus | Deliverable |
@@ -44,15 +45,15 @@
 | 7 — Dec 7 | Cancellation baselines, leakage, logistic, CV comparison | Completed: Stage 2 candidate table |
 | 8 — Dec 8 | Tree/pruning, cost threshold, SHAP | Completed: cancellation pipeline and threshold |
 | 9 — Dec 9 | PyTorch challenger and model comparison | Completed: Stage 3 report and checkpoint |
-| 10 — Dec 10 | KMeans, Dunn, profiles, PCA | Part C segmentation |
-| 11 — Dec 11 | Anomaly methods and recommender | Part C complete |
-| 12 — Dec 12 | Triage prompts, local/stub evaluation, embeddings/index | Part D triage and index |
-| 13 — Dec 13 | Retrieval comparisons, RAG, threshold sweep, guardrails, judge | Part D complete |
+| 10 — Dec 10 | KMeans, Dunn, profiles, PCA | Completed: K=3 segmentation and PCA |
+| 11 — Dec 11 | Anomaly methods and recommender | Completed: anomaly sensitivity and item-based recommender |
+| 12 — Dec 12 | Triage prompts, local/stub evaluation, embeddings/index | Completed: Part D Tasks 1–2 |
+| 13 — Dec 13 | Retrieval comparisons, grounded answers, threshold sweep | Completed: Part D Tasks 3–4; Tasks 5–6 remain |
 | 14 — Dec 14 | FastAPI, parity tests, Docker, release gates, monitoring | Part E API/MLOps |
 | 15 — Dec 15 | Drift, fairness, privacy, docs, full end-to-end run | Feature-complete candidate |
 | Dec 16–20 | Buffer, fresh-clone reproduction, defect fixes, Git audit, submission | Final public `main` |
 
-Parts C and D may be developed after WP0 and in parallel at the planning level, but only one coding agent modifies the repository at a time. Integrate early; do not defer integration to the end. Part C is the next major implementation workstream.
+Part D Tasks 1–4 are verified. Tasks 5–6 remain the next Part D workstream. Only one coding agent modifies the repository at a time; integrate early and do not defer integration to the end.
 
 ## Daily execution loop
 1. Confirm scope and dependencies for the next module.

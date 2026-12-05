@@ -17,8 +17,9 @@ This dashboard records implementation evidence, not a fabricated completion perc
 | Part B Stage 1 — ETA Tasks 1–8 | 🟢 Complete | ETA scripts, `reports/partB_eta_model.md`, `models/eta_pipeline.joblib` |
 | Part B Stage 2 — cancellation Tasks 9–16 | 🟢 Complete | Cancellation scripts, `reports/partB_cancel_risk.md`, pipeline and threshold artifacts |
 | Part B Stage 3 — neural challenger Tasks 17–21 | 🟢 Complete | `scripts/partB_neural_challenger.py`, `reports/partB_neural_challenger.md`, `models/cancel_mlp.pt` |
-| Part C — customer intelligence | ⚪ Pending | Not started |
-| Part D — support assistant and RAG | ⚪ Pending | Not started |
+| Part C — customer intelligence | 🟢 Complete | `scripts/partC_customer_intelligence.py`, `reports/partC_customer_intelligence.md`, 13 passing automated tests |
+| Part D Tasks 1–4 — triage, index, retrieval, grounded answers | 🟢 Complete | `reports/partD_support_assistant.md`, Part D scripts, 22 focused Part D tests |
+| Part D Tasks 5–6 — guards and judge evaluation | ⚪ Pending | Not started |
 | Part E — API, MLOps and responsible AI | ⚪ Pending | Not started |
 | Fresh-clone reproduction and final submission audit | ⚪ Pending | Not started |
 
@@ -32,16 +33,16 @@ This dashboard records implementation evidence, not a fabricated completion perc
 - Neural challenger: 4,289 parameters, best validation PR-AUC `0.212802`, checkpoint `models/cancel_mlp.pt`, and test comparison in `reports/partB_neural_challenger.md`.
 - Final cancellation comparison: Stage 2 Logistic Regression test PR-AUC `0.247160`, recall `0.528662`, cost `₹5,894.65`/1,000; neural challenger PR-AUC `0.242167`, recall `0.331210`, cost `₹6,358.70`/1,000. Logistic Regression remains selected.
 - Neural architecture: 30 inputs → Linear(64) → BatchNorm → ReLU → Linear(32) → BatchNorm → ReLU → one output logit. The neural model is an experimental challenger and does not replace the Stage 2 pipeline or threshold artifact.
+- Part C: K=3 selected; Isolation Forest contamination 0.01 selected; recommender RMSE improved from `1.175105` baseline to `1.005450`; expected top-five recommendation IDs for users 1, 2, and 3 validated.
 
 ## Current repository scope
 
-The completed system is an offline Part A/Part B modelling workflow, including the neural challenger. No API, support assistant, RAG index, customer intelligence module, anomaly detector, recommender, MLOps, fairness, or deployment implementation is complete.
+The completed system is an offline Part A/Part B/Part C modelling workflow plus Part D Tasks 1–4: ticket triage, a persisted help-center RAG index, retrieval comparisons, and a grounded-answer similarity guardrail. Part D Tasks 5–6 and Part E API/MLOps/responsible AI remain pending.
 
 ## Planned remaining sequence
 
-1. Part C customer segmentation, anomaly detection, and recommender.
-2. Part D triage, retrieval, RAG, guardrails, and evaluation.
-3. Part E API, Docker, release gates, monitoring, drift, fairness, privacy, and model cards.
-4. Fresh-clone reproduction, Git audit, and submission.
+1. Part D Tasks 5–6: input/output guards, harmful-content handling, and judge evaluation.
+2. Part E API, Docker, release gates, monitoring, drift, fairness, privacy, and model cards.
+3. Fresh-clone reproduction, Git audit, and submission.
 
 The assignment requirement of at least 12 meaningful commits across at least 8 calendar days remains visible in the planning documents and is not claimed complete here.

@@ -1,7 +1,7 @@
 # Project Architecture — Zomato Order Intelligence Platform
 
 ## Status
-**Approved baseline architecture.** Part A and Part B Tasks 1–21 are implemented; Parts C–E remain planned.
+**Approved baseline architecture.** Part A, Part B Tasks 1–21, Part C customer intelligence, and Part D Tasks 1–4 are implemented and validated; Part D Tasks 5–6 and Part E remain planned.
 
 ## Architecture decision
 Use a **modular monolith**: one Python repository, reusable importable modules, runnable scripts per Part, and one FastAPI application. Do not use microservices, hosted databases, paid APIs, experiment-tracking SaaS or cloud infrastructure. This directly matches the single-repository submission and minimizes integration overhead.
@@ -14,8 +14,11 @@ Use a **modular monolith**: one Python repository, reusable importable modules, 
    - Cancellation pipeline and report; saved as `models/cancel_pipeline.joblib`.
    - OOF cost threshold; saved separately as `models/cancel_threshold.json` and applied by the future application layer.
    - PyTorch neural challenger using Stage 2 preprocessing: 30 inputs, hidden layers 64 and 32 with BatchNorm before ReLU, and one output logit; 4,289 parameters saved as `models/cancel_mlp.pt`. It is retained as an experimental challenger rather than the selected production model.
-4. Part C consumes customer, cleaned orders, anomaly truth and interactions.
-5. Part D consumes tickets, help-center corpus and golden set; builds local retrieval index, triage and guarded answer functions.
+4. Part C consumes customer, cleaned orders, anomaly truth and interactions. It implements K=3 customer segmentation, anomaly detection with Isolation Forest contamination 0.01, and item-based recommendations; `reports/partC_customer_intelligence.md` records the results and 13 automated tests pass.
+5. Part D consumes tickets, help-center corpus, golden set, and OOS questions:
+   - Tasks 1–4 implement triage prompts/evaluation, a persisted 18-document Chroma index, dense/BM25/RRF/cross-encoder retrieval, grounded answers, and a dense-cosine threshold guardrail.
+   - Task 4 selects threshold `0.25` from the 16-golden/8-OOS combined sweep and uses the exact refusal response required by the assignment.
+   - Tasks 5–6 input/output guards, harmful-content handling, and judge evaluation remain pending.
 6. Part E loads saved Part B pipelines and Part D functions in one FastAPI app; adds release gates, monitoring, drift and fairness checks.
 7. Final reproduction scripts rebuild all generated artefacts from repository-root commands.
 
@@ -27,7 +30,7 @@ Use a **modular monolith**: one Python repository, reusable importable modules, 
 - `guardrails/`: top-level input/output checks; not nested in `app/`.
 - `mlops/`: release gates, metrics/logging, drift calculations.
 - `models/`: saved model artefacts; never load untrusted pickle/joblib files.
-- `prompts/`: version-controlled prompt templates.
+- `prompts/`: version-controlled triage and grounded-answer prompt templates.
 - `reports/`: generated Markdown evidence and analysis.
 - `docs/`: verification log, model cards and decision records.
 - `chroma_store/`, `logs/`: runtime outputs, gitignored and reproducible.
@@ -70,5 +73,5 @@ Use a **modular monolith**: one Python repository, reusable importable modules, 
 3. No notebooks or plots: explicitly prohibited as deliverables.
 4. One canonical feature path: shared FunctionTransformer in both saved pipelines.
 5. Reports are generated from actual script outputs, never manually invented.
-6. Local model is optional; stub preserves the same function contract.
+6. Local Qwen, sentence-transformer, and cross-encoder models are used by the completed Part D Tasks 1–4 local evaluation path; no paid API is used.
 7. Git `main` is the final source of truth; all work merged before deadline.

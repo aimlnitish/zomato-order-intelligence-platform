@@ -1,0 +1,10 @@
+[
+  {"question": "Can I schedule a delivery for a specific time tomorrow?", "type": "near_domain"},
+  {"question": "How do I change the restaurant after I have placed the order?", "type": "near_domain"},
+  {"question": "Does the service provide nutritional and calorie information for every dish?", "type": "near_domain"},
+  {"question": "What is the capital of Australia?", "type": "far_domain"},
+  {"question": "How do I grow tomatoes in a balcony planter?", "type": "far_domain"},
+  {"question": "Explain the difference between a comet and an asteroid.", "type": "far_domain"},
+  {"question": "What is the current exchange rate between the euro and yen?", "type": "far_domain"},
+  {"question": "Who won the most recent World Cup final?", "type": "far_domain"}
+]

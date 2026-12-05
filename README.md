@@ -1,6 +1,6 @@
 # Zomato Order Intelligence Platform
 
-An offline, CPU-first capstone implementation for delivery-time prediction and cancellation-risk modelling. The project uses the supplied synthetic Zomato-style order data and preserves one Part A train/test split for all Part B models.
+An offline, CPU-first capstone implementation for delivery-time prediction, cancellation-risk modelling, customer intelligence, and support-assistant retrieval. The project uses the supplied synthetic Zomato-style order data and preserves one Part A train/test split for all Part B models.
 
 ## Current status
 
@@ -10,8 +10,10 @@ Completed:
 - Part B Stage 1 ETA Tasks 1–8, including feature engineering, model comparisons, tuning, residual analysis, and `models/eta_pipeline.joblib`.
 - Part B Stage 2 cancellation Tasks 9–16, including leakage demonstration, logistic baselines, five-model CV comparison, tree analysis, OOF cost thresholding, SHAP explainability, and the final cancellation pipeline.
 - Part B Stage 3 neural challenger Tasks 17–21, including the PyTorch MLP, validation threshold, checkpoint reload verification, and final test comparison.
+- Part C customer intelligence, including K=3 segmentation, anomaly detection, and item-based recommendations validated with 13 automated tests.
+- Part D Tasks 1–4: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, and dense-similarity threshold evaluation.
 
-Part C is the next major workstream. Parts D and E also remain pending. The API, support assistant, customer intelligence, anomaly detection, recommender, MLOps, fairness, and deployment components are not implemented yet.
+Part D Tasks 5–6 and Part E remain pending. The API, input/output guards, harmful-content handling, judge evaluation, MLOps, fairness, and deployment components are not implemented yet.
 
 ## Business objectives and decisions
 
@@ -35,6 +37,8 @@ Run commands from the repository root with the project-local environment. The pi
 .venv/bin/python -m py_compile scripts/partA_clean_and_audit.py scripts/partA_analysis.py
 ```
 
+Part D uses the local `transformers`, `sentence-transformers`, ChromaDB, and `rank-bm25` packages. The local models used by the completed work are `Qwen/Qwen2.5-0.5B-Instruct`, `sentence-transformers/all-MiniLM-L6-v2`, and `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+
 Completed workflow scripts:
 
 ```bash
@@ -47,6 +51,18 @@ Completed workflow scripts:
 .venv/bin/python scripts/partB_cancel_model_comparison.py
 .venv/bin/python scripts/partB_cancel_threshold_shap.py
 .venv/bin/python scripts/partB_cancel_final_model.py
+.venv/bin/python scripts/partC_customer_intelligence.py
+.venv/bin/python scripts/partD_triage_evaluation.py
+.venv/bin/python scripts/partD_build_index.py
+.venv/bin/python scripts/partD_retrieval_evaluation.py
+.venv/bin/python -m app.support_answer
+```
+
+Focused validation:
+
+```bash
+.venv/bin/python -m pytest tests/test_partC_customer_intelligence.py tests/test_partD_triage.py tests/test_partD_index.py tests/test_partD_retrieval.py tests/test_partD_answers.py -q
+.venv/bin/python -m py_compile scripts/partD_triage_evaluation.py scripts/partD_build_index.py scripts/partD_retrieval_evaluation.py app/support_answer.py
 ```
 
 The scripts are deterministic where applicable and use seed 42 for modelling. The final cancellation script fits the full training split and saves the complete pipeline; threshold selection itself is performed only from training OOF probabilities.
@@ -54,10 +70,12 @@ The scripts are deterministic where applicable and use seed 42 for modelling. Th
 ## Repository structure
 
 ```text
-data/                         supplied/generated source and Part A split files
-src/                          reusable cleaning and feature engineering
-scripts/                     runnable Part A and Part B workflows
-reports/                     generated Part A, ETA, and cancellation evidence
+data/                         supplied/generated source, golden, and OOS files
+src/                          reusable Part A and Part C modules
+app/                          importable triage and grounded-answer services
+prompts/                      version-controlled triage and RAG prompts
+scripts/                      runnable Part A–D workflows
+reports/                      generated Part A–D evidence
 models/                       ETA pipeline, cancellation pipeline, threshold JSON, neural checkpoint
 experiments/                  ETA experiment log
 docs/                         progress and architecture documentation
@@ -71,12 +89,17 @@ zomato_capstone_project_docs/ original requirements and planning documents
 - `reports/partA_data_audit.md`: Part A evidence.
 - `reports/partB_eta_model.md`: ETA modelling evidence.
 - `reports/partB_cancel_risk.md`: cancellation Tasks 9–16 evidence.
+- `reports/partC_customer_intelligence.md`: Part C segmentation, anomaly detection, and recommender evidence.
+- `reports/partD_support_assistant.md`: Part D Tasks 1–4 triage, index, retrieval, and threshold evidence.
+- `data/golden_set.json`: 16 retrieval evaluation questions.
+- `data/oos_questions.json`: eight near-domain and far-domain unanswerable questions for the Task 4 guardrail.
 - `models/eta_pipeline.joblib`: fitted ETA pipeline.
 - `models/cancel_pipeline.joblib`: fitted leak-free default-logistic cancellation pipeline, with `build_features` as its first step.
 - `models/cancel_threshold.json`: application threshold and OOF selection evidence; this is not embedded into estimator `predict()`.
 - `models/cancel_mlp.pt`: PyTorch neural challenger state dict; the Stage 2 logistic model remains selected for production.
 - `reports/partB_neural_challenger.md`: Tasks 17–21 training history and comparison evidence.
 - `reports/cancel_cv_fold_results.csv` and `reports/cancel_threshold_sweep.csv`: reproducible cancellation comparison and threshold results.
+- `chroma_store/`: persisted Task 2 help-center collection; ignored by Git and rebuilt with `scripts/partD_build_index.py`.
 
 The saved models should only be loaded from trusted local artifacts. Model files are required to remain below 25 MB.
 
@@ -86,6 +109,13 @@ Cancellation and ETA predictors exclude identifiers (`order_id`, `customer_id`),
 
 The cancellation leakage demonstration intentionally includes `refund_issued` and `delivery_time_min` once for teaching purposes; it is not a production model. Test data is reserved for required reporting after feature, model, and threshold decisions are fixed. Synthetic data, static metadata, and offline evaluation limit how directly these results generalize to live operations.
 
+## Part D completed scope
+
+- Task 1 evaluates zero-shot and six-example few-shot ticket triage on the fixed 100-ticket sample.
+- Task 2 indexes 18 help-center documents as normalized 384-dimensional embeddings with cosine distance.
+- Task 3 measures dense cosine, positive-score BM25, RRF, and cross-encoder reranking on 16 golden questions. The cross-encoder has the best measured MRR (`0.861979`).
+- Task 4 uses the Task 3 cross-encoder context path, a dense-cosine guardrail, the exact refusal response, and a threshold sweep. The selected threshold is `0.25` by combined correct behavior with lower-threshold tie-breaking.
+
 ## Pending work
 
-Part C customer intelligence, Part D support assistant/RAG, Part E API/MLOps/responsible AI, final clean-clone reproduction, and submission Git audit remain pending. No API or support assistant is claimed to be complete.
+Part D Tasks 5–6, Part E API/MLOps/responsible AI, final clean-clone reproduction, and submission Git audit remain pending. No API or deployment service is claimed to be complete.
