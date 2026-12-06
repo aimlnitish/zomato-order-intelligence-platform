@@ -1,9 +1,9 @@
 # Task Tracker
 
-**Project status:** Part A, Part B Tasks 1–21, Part C, and Part D Tasks 1–4 verified; Part D Tasks 5–6 and Part E remain pending.
+**Project status:** Part A, Part B Tasks 1–21, Part C, and Part D Tasks 1–6 verified; Part E (next milestone: Part E requirements analysis) remains pending.
 **Target completion:** 15 Dec 2026. **Official deadline:** 20 Dec 2026, 11:59 PM IST.
 
-**Daily update — 5 December 2026:** Parts A–C and Part D Tasks 1–4 are complete and verified. Latest checkpoint: `2fb840a` — `Complete Parts C and D Tasks 1–4`. Part D Tasks 5–6 and Part E remain pending.
+**Daily update — 6 December 2026:** Part D Tasks 1–6 are complete and verified. Task 6 results: human-vs-judge MAE `0.75`, within-one-point share `75% (6/8)`, full test suite `47 passed`. Next milestone: Part E requirements analysis.
 
 Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED`, `DEFERRED (approved fallback)`. A task is VERIFIED only with execution evidence.
 
@@ -30,11 +30,11 @@ Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED
 | WP5-01 | Triage prompts and evaluation | Codex | WP0 | VERIFIED | 100-ticket evaluation, six labels, prompt metrics, and triage tests |
 | WP5-02 | Embeddings, Chroma, retriever comparison | Codex | WP5-01 | VERIFIED | 18-document persisted index, four retrievers, 16-row rank table, and retrieval tests |
 | WP5-03 | Grounded answers and similarity threshold | Codex | WP5-02 | VERIFIED | Eight OOS questions, six-threshold sweep, exact refusal, selected threshold `0.25`, and answer tests |
-| WP5-04 | Input/output guards, harmful content, and judge | Codex | WP5-03 | NOT STARTED | Tasks 5–6 remain pending |
+| WP5-04 | Input/output guards, harmful content, and judge | Codex | WP5-03 | VERIFIED | `app/guardrails.py`, `prompts/judge_rubric.txt`, `scripts/partD_judge_evaluation.py`, `data/partD_human_grades.json`, `reports/partD_support_assistant.md`; MAE `0.75`, within-one-point `75% (6/8)`, full test suite `47 passed` |
 | WP6-01 | FastAPI and API parity checks | Codex | WP2/WP3/WP5 | NOT STARTED | TestClient startup and 1e-9 parity |
 | WP6-02 | Docker and release gates | Codex | WP6-01 | NOT STARTED | Pass/fail evidence |
 | WP6-03 | Logging, metrics, drift, fairness, privacy | Codex | WP6-01 | NOT STARTED | 200 requests and required tables |
-| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | IN PROGRESS | Part A–D Task 1–4 reports and README updated; Part D Tasks 5–6 and Part E model cards/decisions remain pending |
+| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | IN PROGRESS | Part A–D reports updated; Part E model cards, decisions, and README update remain pending |
 | WP7-02 | Fresh clone full reproduction | Codex | All | NOT STARTED | Verification log |
 | WP7-03 | Git audit and public `main` submission | Project owner | WP7-02 | NOT STARTED | >=12 commits / >=8 dates |
 

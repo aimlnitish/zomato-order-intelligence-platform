@@ -11,9 +11,9 @@ Completed:
 - Part B Stage 2 cancellation Tasks 9–16, including leakage demonstration, logistic baselines, five-model CV comparison, tree analysis, OOF cost thresholding, SHAP explainability, and the final cancellation pipeline.
 - Part B Stage 3 neural challenger Tasks 17–21, including the PyTorch MLP, validation threshold, checkpoint reload verification, and final test comparison.
 - Part C customer intelligence, including K=3 segmentation, anomaly detection, and item-based recommendations validated with 13 automated tests.
-- Part D Tasks 1–4: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, and dense-similarity threshold evaluation.
+- Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation (human-vs-judge MAE `0.75`, within-one-point share `75% (6/8)`, full test suite `47 passed`).
 
-Part D Tasks 5–6 and Part E remain pending. The API, input/output guards, harmful-content handling, judge evaluation, MLOps, fairness, and deployment components are not implemented yet.
+Parts A–D are complete; Part E (API, MLOps, responsible AI, and deployment) remains pending. The API, release gates, monitoring, drift, fairness, and deployment components are not implemented yet.
 
 ## Business objectives and decisions
 
@@ -56,13 +56,14 @@ Completed workflow scripts:
 .venv/bin/python scripts/partD_build_index.py
 .venv/bin/python scripts/partD_retrieval_evaluation.py
 .venv/bin/python -m app.support_answer
+HF_HUB_OFFLINE=1 .venv/bin/python scripts/partD_judge_evaluation.py
 ```
 
 Focused validation:
 
 ```bash
-.venv/bin/python -m pytest tests/test_partC_customer_intelligence.py tests/test_partD_triage.py tests/test_partD_index.py tests/test_partD_retrieval.py tests/test_partD_answers.py -q
-.venv/bin/python -m py_compile scripts/partD_triage_evaluation.py scripts/partD_build_index.py scripts/partD_retrieval_evaluation.py app/support_answer.py
+.venv/bin/python -m pytest tests/test_partC_customer_intelligence.py tests/test_partD_triage.py tests/test_partD_index.py tests/test_partD_retrieval.py tests/test_partD_answers.py tests/test_partD_guardrails.py tests/test_partD_judge.py -q
+.venv/bin/python -m py_compile scripts/partD_triage_evaluation.py scripts/partD_build_index.py scripts/partD_retrieval_evaluation.py app/support_answer.py app/guardrails.py scripts/partD_judge_evaluation.py
 ```
 
 The scripts are deterministic where applicable and use seed 42 for modelling. The final cancellation script fits the full training split and saves the complete pipeline; threshold selection itself is performed only from training OOF probabilities.
@@ -90,7 +91,7 @@ zomato_capstone_project_docs/ original requirements and planning documents
 - `reports/partB_eta_model.md`: ETA modelling evidence.
 - `reports/partB_cancel_risk.md`: cancellation Tasks 9–16 evidence.
 - `reports/partC_customer_intelligence.md`: Part C segmentation, anomaly detection, and recommender evidence.
-- `reports/partD_support_assistant.md`: Part D Tasks 1–4 triage, index, retrieval, and threshold evidence.
+- `reports/partD_support_assistant.md`: Part D Tasks 1–6 triage, index, retrieval, threshold, guardrails, and judge evaluation evidence.
 - `data/golden_set.json`: 16 retrieval evaluation questions.
 - `data/oos_questions.json`: eight near-domain and far-domain unanswerable questions for the Task 4 guardrail.
 - `models/eta_pipeline.joblib`: fitted ETA pipeline.
@@ -115,7 +116,11 @@ The cancellation leakage demonstration intentionally includes `refund_issued` an
 - Task 2 indexes 18 help-center documents as normalized 384-dimensional embeddings with cosine distance.
 - Task 3 measures dense cosine, positive-score BM25, RRF, and cross-encoder reranking on 16 golden questions. The cross-encoder has the best measured MRR (`0.861979`).
 - Task 4 uses the Task 3 cross-encoder context path, a dense-cosine guardrail, the exact refusal response, and a threshold sweep. The selected threshold is `0.25` by combined correct behavior with lower-threshold tie-breaking.
+- Task 5 implements two-level prompt-injection detection, harmful-content policy handling (supportive helpline response for self-harm, blocking violence/hate/harassment, allowing frustrated non-abusive requests), and PII/URL output sanitization.
+- Task 6 evaluates all 16 golden answers against the five-dimension rubric (`prompts/judge_rubric.txt`) with a deterministic overlap-based judge, a 16-row component-wise failure table, and 8-answer human accuracy alignment (human-vs-judge MAE `0.75`, within-one-point share `75% (6/8)`, full test suite `47 passed`).
+
+Tracking and evidence: [Capstone Progress Dashboard](docs/project_progress_dashboard.md), [Task Tracker](zomato_capstone_project_docs/TASK_TRACKER.md), and [Part D Support Assistant Report](reports/partD_support_assistant.md).
 
 ## Pending work
 
-Part D Tasks 5–6, Part E API/MLOps/responsible AI, final clean-clone reproduction, and submission Git audit remain pending. No API or deployment service is claimed to be complete.
+Part E API/MLOps/responsible AI, final clean-clone reproduction, and submission Git audit remain pending. No API or deployment service is claimed to be complete.

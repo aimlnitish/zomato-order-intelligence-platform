@@ -1,0 +1,101 @@
+{
+  "instructions": "Enter an integer human_accuracy score (1-5) for all 8 items after reviewing question, expected_text, and assistant_answer, then re-run scripts/partD_judge_evaluation.py.",
+  "items": [
+    {
+      "question_number": 1,
+      "expected_doc_id": "ZPOL-RF-01",
+      "question": "I never received the paneer roll I paid for, can I get compensated?",
+      "expected_text": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",
+      "retrieval_hit_at_3": "no",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "Yes, you can get compensated if ZPOL-RP-09 (Restaurant Partners) is applied to your order. According to the context provided, if an order is cancelled after preparation has started and the cancellation is due to a payment error or mistake, it may result in a refund of up to 50% of the food value. This means that if you were supposed to receive a Paneer Roll but instead received a different item, you could potentially claim compensation under this policy.",
+      "judge_accuracy": 1,
+      "human_accuracy": 1,
+      "notes": ""
+    },
+    {
+      "question_number": 2,
+      "expected_doc_id": "ZPOL-RF-02",
+      "question": "How long until my cancelled order's money comes back?",
+      "expected_text": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "The cancellation period for your cancelled order's money is 5 to 7 working days.",
+      "judge_accuracy": 4,
+      "human_accuracy": 4,
+      "notes": ""
+    },
+    {
+      "question_number": 4,
+      "expected_doc_id": "ZPOL-DL-01",
+      "question": "My food came 40 minutes later than promised, do I get anything?",
+      "expected_text": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "No, you would not receive any refund if your food arrived 40 minutes after the promised delivery time. The context provided indicates that delays beyond 30 minutes result in a 75% increase in the delay credit. Since your food was delivered 40 minutes late, this falls outside the 30-minute limit and thus does not qualify for the additional delay credit. Therefore, you would not receive any refund for the delay.",
+      "judge_accuracy": 4,
+      "human_accuracy": 3,
+      "notes": ""
+    },
+    {
+      "question_number": 5,
+      "expected_doc_id": "ZPOL-DL-02",
+      "question": "The delivery partner is not picking up calls",
+      "expected_text": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
+      "retrieval_hit_at_3": "no",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "If the delivery partner is not picking up calls, it means that contactless delivery does not leave the bag at the door or the rider shares a photo of the drop point inside the app. This implies that the delivery partner cannot be contacted via phone or other methods to confirm the address before pickup.",
+      "judge_accuracy": 1,
+      "human_accuracy": 1,
+      "notes": ""
+    },
+    {
+      "question_number": 6,
+      "expected_doc_id": "ZPOL-PY-01",
+      "question": "UPI debited my bank but there is no order in the app",
+      "expected_text": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "If your UPI (Unified Payment Interface) was debited and there is no order in the app, it means that the transaction has been processed successfully, but the order status is still pending. The system will automatically reverse the amount within 3 working days if the payment is successful. This process ensures that the funds are credited to the account as soon as possible after the transaction is completed.",
+      "judge_accuracy": 5,
+      "human_accuracy": 4,
+      "notes": ""
+    },
+    {
+      "question_number": 10,
+      "expected_doc_id": "ZPOL-QL-01",
+      "question": "The dal was spoiled, until when can I complain?",
+      "expected_text": "Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "To determine when you can complain about the dal being spoiled, we need to look at the specific policies provided for different situations:\n\n1. **ZPOL-QL-01**: This policy states that food quality complaints must be raised within 2 hours of delivery with a written description of the problem. Since the dal has been spoiled, you should raise a complaint as soon as possible after receiving it.\n\n2. **ZPOL-RF-02**: This policy specifies that an order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days. The dal is still spoiled, so",
+      "judge_accuracy": 5,
+      "human_accuracy": 3,
+      "notes": ""
+    },
+    {
+      "question_number": 13,
+      "expected_doc_id": "ZPOL-GC-04",
+      "question": "What does ZPOL-GC-04 say?",
+      "expected_text": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "According to the provided context, ZPOL-GC-04 states that gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+      "judge_accuracy": 5,
+      "human_accuracy": 5,
+      "notes": ""
+    },
+    {
+      "question_number": 16,
+      "expected_doc_id": "ZPOL-PR-02",
+      "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+      "expected_text": "Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+      "retrieval_hit_at_3": "yes",
+      "guardrail_outcome": "pass",
+      "assistant_answer": "No, Gold members do not pay a delivery fee on an order that exceeds INR 3,000 (the cash on delivery limit). The context provided indicates that ZPOL-PY-02 states \"Cash on delivery is not available for orders above INR 3,000,\" which directly answers your question about the delivery fee policy for orders over INR 3,000.",
+      "judge_accuracy": 3,
+      "human_accuracy": 1,
+      "notes": ""
+    }
+  ]
+}

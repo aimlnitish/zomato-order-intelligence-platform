@@ -1,16 +1,16 @@
 # Zomato Order Intelligence Platform
 ## Capstone Project Progress Dashboard
 
-**Snapshot:** 5 December 2026
+**Snapshot:** 6 December 2026
 **Repository:** `aimlnitish/zomato-order-intelligence-platform`  
 **Branch:** `main`  
 **Official deadline:** 20 December 2026, 11:59 PM IST
 
 This dashboard records implementation evidence, not a fabricated completion percentage.
 
-## Daily progress — 5 December 2026
+## Daily progress — 6 December 2026
 
-Parts A–C and Part D Tasks 1–4 are complete and verified. Today’s checkpoint is `2fb840a` (`Complete Parts C and D Tasks 1–4`), covering the completed implementation, tests, reports, and documentation. Part D Tasks 5–6 and Part E remain pending.
+Part D Tasks 1–6 are complete and verified. Task 6 results: human-vs-judge MAE `0.75`, within-one-point share `75% (6/8)`, and full test suite `47 passed`. Next milestone: Part E requirements analysis.
 
 ## Status at a glance
 
@@ -23,7 +23,7 @@ Parts A–C and Part D Tasks 1–4 are complete and verified. Today’s checkpoi
 | Part B Stage 3 — neural challenger Tasks 17–21 | 🟢 Complete | `scripts/partB_neural_challenger.py`, `reports/partB_neural_challenger.md`, `models/cancel_mlp.pt` |
 | Part C — customer intelligence | 🟢 Complete | `scripts/partC_customer_intelligence.py`, `reports/partC_customer_intelligence.md`, 13 passing automated tests |
 | Part D Tasks 1–4 — triage, index, retrieval, grounded answers | 🟢 Complete | `reports/partD_support_assistant.md`, Part D scripts, 22 focused Part D tests |
-| Part D Tasks 5–6 — guards and judge evaluation | ⚪ Pending | Not started |
+| Part D Tasks 5–6 — guards and judge evaluation | 🟢 Complete | `app/guardrails.py`, `prompts/judge_rubric.txt`, `scripts/partD_judge_evaluation.py`, `data/partD_human_grades.json`, `reports/partD_support_assistant.md`; MAE `0.75`, within-one-point share `75% (6/8)`, 47 passing tests |
 | Part E — API, MLOps and responsible AI | ⚪ Pending | Not started |
 | Fresh-clone reproduction and final submission audit | ⚪ Pending | Not started |
 
@@ -41,11 +41,11 @@ Parts A–C and Part D Tasks 1–4 are complete and verified. Today’s checkpoi
 
 ## Current repository scope
 
-The completed system is an offline Part A/Part B/Part C modelling workflow plus Part D Tasks 1–4: ticket triage, a persisted help-center RAG index, retrieval comparisons, and a grounded-answer similarity guardrail. Part D Tasks 5–6 and Part E API/MLOps/responsible AI remain pending.
+The completed system covers the offline Part A/Part B/Part C modelling workflow and Part D Tasks 1–6 (ticket triage, persisted help-center RAG index, retrieval comparisons, grounded-answer similarity guardrail, input/output/harmful-content guardrails, and five-dimension judge evaluation with human alignment: MAE `0.75`, within-one-point share `75% (6/8)`, full test suite `47 passed`). Part E (starting with Part E requirements analysis) remains pending.
 
 ## Planned remaining sequence
 
-1. Part D Tasks 5–6: input/output guards, harmful-content handling, and judge evaluation.
+1. Part E requirements analysis (API contract, Docker, release gates, monitoring, drift, fairness, privacy, and model cards).
 2. Part E API, Docker, release gates, monitoring, drift, fairness, privacy, and model cards.
 3. Fresh-clone reproduction, Git audit, and submission.
 

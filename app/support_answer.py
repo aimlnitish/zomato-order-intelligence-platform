@@ -113,17 +113,48 @@ def _generate_answer(question: str, context: list[str]) -> str:
     return tokenizer.decode(generated[0][input_length:], skip_special_tokens=True).strip()
 
 
-def answer(question: str) -> str:
-    """Return a grounded answer or the exact low-similarity refusal."""
+def answer_with_trace(question: str) -> dict[str, Any]:
+    """Return a grounded answer or refusal together with retrieval/guardrail trace."""
     if not isinstance(question, str) or not question.strip():
-        return REFUSAL
+        return {
+            "question": question,
+            "answer": REFUSAL,
+            "similarity": 0.0,
+            "threshold": None,
+            "guardrail_outcome": "refused",
+            "context_ids": [],
+            "context_texts": [],
+        }
     components = _load_components()
     similarity, context_ids = _retrieve_context(question, components)
     threshold = _selected_threshold()
     if similarity < threshold:
-        return REFUSAL
+        return {
+            "question": question,
+            "answer": REFUSAL,
+            "similarity": float(similarity),
+            "threshold": float(threshold),
+            "guardrail_outcome": "refused",
+            "context_ids": list(context_ids),
+            "context_texts": [],
+        }
     corpus_by_id = components[4]
-    return _generate_answer(question, [corpus_by_id[doc_id] for doc_id in context_ids])
+    context_texts = [corpus_by_id[doc_id] for doc_id in context_ids]
+    generated = _generate_answer(question, context_texts)
+    return {
+        "question": question,
+        "answer": generated,
+        "similarity": float(similarity),
+        "threshold": float(threshold),
+        "guardrail_outcome": "pass",
+        "context_ids": list(context_ids),
+        "context_texts": context_texts,
+    }
+
+
+def answer(question: str) -> str:
+    """Return a grounded answer or the exact low-similarity refusal."""
+    return str(answer_with_trace(question)["answer"])
 
 
 @lru_cache(maxsize=1)
