@@ -3,6 +3,8 @@
 **Project status:** Part A, Part B Tasks 1–21, Part C, and Part D Tasks 1–4 verified; Part D Tasks 5–6 and Part E remain pending.
 **Target completion:** 15 Dec 2026. **Official deadline:** 20 Dec 2026, 11:59 PM IST.
 
+**Daily update — 5 December 2026:** Parts A–C and Part D Tasks 1–4 are complete and verified. Latest checkpoint: `2fb840a` — `Complete Parts C and D Tasks 1–4`. Part D Tasks 5–6 and Part E remain pending.
+
 Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED`, `DEFERRED (approved fallback)`. A task is VERIFIED only with execution evidence.
 
 | ID | Task | Owner | Dependency | Status | Evidence / notes |

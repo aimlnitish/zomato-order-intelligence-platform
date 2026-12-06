@@ -1,12 +1,16 @@
 # Zomato Order Intelligence Platform
 ## Capstone Project Progress Dashboard
 
-**Snapshot:** 3 December 2026  
+**Snapshot:** 5 December 2026
 **Repository:** `aimlnitish/zomato-order-intelligence-platform`  
 **Branch:** `main`  
 **Official deadline:** 20 December 2026, 11:59 PM IST
 
 This dashboard records implementation evidence, not a fabricated completion percentage.
+
+## Daily progress — 5 December 2026
+
+Parts A–C and Part D Tasks 1–4 are complete and verified. Today’s checkpoint is `2fb840a` (`Complete Parts C and D Tasks 1–4`), covering the completed implementation, tests, reports, and documentation. Part D Tasks 5–6 and Part E remain pending.
 
 ## Status at a glance
 
