@@ -11,9 +11,10 @@ Completed:
 - Part B Stage 2 cancellation Tasks 9–16, including leakage demonstration, logistic baselines, five-model CV comparison, tree analysis, OOF cost thresholding, SHAP explainability, and the final cancellation pipeline.
 - Part B Stage 3 neural challenger Tasks 17–21, including the PyTorch MLP, validation threshold, checkpoint reload verification, and final test comparison.
 - Part C customer intelligence, including K=3 segmentation, anomaly detection, and item-based recommendations validated with 13 automated tests.
-- Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation (human-vs-judge MAE `0.75`, within-one-point share `75% (6/8)`, full test suite `47 passed`).
+- Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation.
+- Part E Phase 1–2 and Task 6: FastAPI serving, release gates, JSONL prediction logging/monitoring, numeric/weather drift analysis, fairness analysis, privacy inventory, model cards, decision records, and proposed human-oversight bands.
 
-Parts A–D are complete; Part E (API, MLOps, responsible AI, and deployment) remains pending. The API, release gates, monitoring, drift, fairness, and deployment components are not implemented yet.
+Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Live support-resource validation and clean-clone/submission verification remain pending. Docker packaging files are present, but the developer environment has no Docker executable, so a real container build/run remains unverified.
 
 ## Business objectives and decisions
 
@@ -123,4 +124,64 @@ Tracking and evidence: [Capstone Progress Dashboard](docs/project_progress_dashb
 
 ## Pending work
 
-Part E API/MLOps/responsible AI, final clean-clone reproduction, and submission Git audit remain pending. No API or deployment service is claimed to be complete.
+Remaining work is packaging/deployment verification: add and validate Docker packaging if required by the submission, run a clean-clone reproduction, and perform the final submission Git audit. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
+
+## Part E serving, MLOps, and responsible AI
+
+The FastAPI application implements `/`, `/health`, `/info`, `/predict/eta`, `/predict/cancel-risk`, and `/support/ask`. The ETA and cancellation pipelines plus `models/cancel_threshold.json` are loaded once during FastAPI lifespan startup. Pydantic validation enforces the raw serving schema, including positive `items` and the supported weather values. `tests/api_checks.py` checks valid endpoint responses, `422` validation, injection refusal, and five-row API/offline ETA and cancellation-probability parity.
+
+Release gates are implemented in `mlops/pipeline_gates.py`: data quality, saved-model performance, and output validation. `mlops/monitoring.py` writes privacy-conscious JSONL prediction records and reports prediction counts, errors, cancellation flags over the most recent 100 predictions, and P50/P95/P99 latency. `mlops/drift.py` compares numeric inputs with KS/PSI and weather with categorical PSI for unshifted and deliberately shifted data.
+
+Task 6 evidence is in `scripts/partE_responsible_ai.py` and `docs/decisions.md`. It includes city-level fairness diagnostics (not protected-group claims), the eight-file privacy inventory, `docs/model_card_eta.md`, `docs/model_card_cancel_risk.md`, decision records, and proposed cancellation-risk oversight bands. The bands are operational proposals, not experimentally validated intervention thresholds. Support answers depend on local ChromaDB/retrieval/model resources; unavailable resources are reported as HTTP `503` for allowed support requests. Prediction logs contain derived prediction fields only, never raw request bodies, identifiers, personal information, secrets, or API keys.
+
+## Part E commands
+
+Run from the repository root. The setup command installs the pinned versions from `requirements.txt`; it was not rerun during the documentation-only verification pass.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Expected result: a project-local environment with the pinned requirements installed. Existing Part D model resources may still need to be present locally; no network/model download is performed by the API checks.
+
+```bash
+PYTHONPATH=. .venv/bin/python tests/api_checks.py
+```
+
+Expected result: endpoint, validation, five-row parity, and injection-refusal checks pass.
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m pytest -q
+```
+
+Expected result: the complete test suite passes; the thread limits avoid the known native-library instability on this Mac.
+
+```bash
+PYTHONPATH=. .venv/bin/python -m mlops.pipeline_gates
+PYTHONPATH=. .venv/bin/python -m mlops.pipeline_gates --fail-constant-feature
+```
+
+The first command should report three PASS results and exit `0`. The second uses an in-memory constant-feature fixture, should report a data-quality FAIL, and should exit nonzero.
+
+```bash
+PYTHONPATH=. .venv/bin/python mlops/drift.py
+PYTHONPATH=. .venv/bin/python scripts/partE_responsible_ai.py
+```
+
+The drift command reports unshifted train/test results and a deliberately shifted comparison; the responsible-AI command reports city fairness metrics and oversight-band counts/costs.
+
+```bash
+PYTHONPATH=. .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Expected result: Uvicorn serves the API on `0.0.0.0:8000`; support requests additionally require the local retrieval/model resources described above.
+
+Docker packaging is defined by `Dockerfile` and `.dockerignore`. Docker is unavailable in the developer environment, so these commands remain manual verification steps:
+
+```bash
+docker build -t zomato-order-intelligence-api .
+docker run --rm -p 8000:8000 zomato-order-intelligence-api
+```
+
+Expected result: the image builds from the Python 3.12 slim base and Uvicorn serves on port `8000`; neither command was run here.

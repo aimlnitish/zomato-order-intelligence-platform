@@ -5,3 +5,5 @@ __pycache__/
 venv/
 .env
 chroma_store/
+logs/
+prediction_logs/
