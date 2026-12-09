@@ -32,7 +32,7 @@ Observed: data-quality FAIL (`eta contains a constant model feature`), other gat
 
 ## Monitoring and drift
 
-The focused monitoring tests cover JSONL safe fields, counters, last-100 cancellation flag share, and latency percentiles. A separate 200-request latency benchmark was not run; this remains a manual verification item.
+The focused monitoring tests cover JSONL safe fields, counters, last-100 cancellation flag share, and latency percentiles. The 200-request benchmark is recorded in the final API and monitoring verification below; it used TestClient rather than production traffic.
 
 Command:
 
@@ -40,7 +40,35 @@ Command:
 PYTHONPATH=. .venv/bin/python mlops/drift.py
 ```
 
-Observed unshifted train/test: all six numeric features and weather were `No drift`; weather PSI was `0.000682`. Observed deliberately shifted test (`+4 km`, `25% heavy_rain`): distance PSI `4.894525` and weather PSI `0.232559`, both `Significant drift`.
+Observed drift tables from the command above:
+
+### Train versus original test
+
+| Feature | KS statistic | KS p-value | PSI | Bins | Status |
+|---|---:|---:|---:|---:|---|
+| items | 0.008048 | 9.996e-01 | 0.000744 | 6 | No drift |
+| order_value_inr | 0.013273 | 8.861e-01 | 0.001676 | 10 | No drift |
+| distance_km | 0.014177 | 8.471e-01 | 0.003085 | 10 | No drift |
+| prep_time_min | 0.014361 | 8.324e-01 | 0.002971 | 10 | No drift |
+| rider_load | 0.004769 | 1.000e+00 | 0.000899 | 5 | No drift |
+| promo_used | 0.008048 | 9.996e-01 | 0.000000 | 1 | No drift |
+
+Weather expected shares from training were `clear=0.6862458194`, `rain=0.2145693980`, `heavy_rain=0.0790133779`, `missing=0.0201714047`. Original-test shares were `clear=0.6981605351`, `rain=0.2056856187`, `heavy_rain=0.0769230769`, `missing=0.0192307692`; weather PSI was **0.000682**, **No drift**.
+
+### Train versus shifted test
+
+| Feature | KS statistic | KS p-value | PSI | Bins | Status |
+|---|---:|---:|---:|---:|---|
+| items | 0.008048 | 9.996e-01 | 0.000744 | 6 | No drift |
+| order_value_inr | 0.013273 | 8.861e-01 | 0.001676 | 10 | No drift |
+| distance_km | 0.617845 | 3.409e-321 | 4.894525 | 10 | Significant drift |
+| prep_time_min | 0.014361 | 8.324e-01 | 0.002971 | 10 | No drift |
+| rider_load | 0.004769 | 1.000e+00 | 0.000899 | 5 | No drift |
+| promo_used | 0.008048 | 9.996e-01 | 0.000000 | 1 | No drift |
+
+Shifted-test shares were `clear=0.5656354515`, `rain=0.1672240803`, `heavy_rain=0.2500000000`, `missing=0.0171404682`; weather PSI was **0.232559**, **Significant drift**. The shifted construction adds 4 km to distance and sets the heavy-rain share to 25% using seed 42. `promo_used` remains monitored despite being excluded from the model feature register; its effective one-bin distribution gives PSI 0 in this dataset.
+
+Operational response recommendation: PSI below 0.10 means continue routine monitoring; PSI from 0.10 through 0.20 means investigate data quality and segment impact and increase monitoring; PSI above 0.20 means raise a significant-drift alert and investigate urgently. A PSI alert does not automatically retrain the model. A retraining decision should require investigation of the data pipeline and cause, sufficient newly labeled outcomes, demonstrated degradation on a time-relevant validation set, comparison with the current model and release gates, and approval before deployment. This is a documented operational recommendation, not an implemented automated workflow.
 
 ## Responsible AI
 
@@ -110,6 +138,8 @@ Observed results:
 - Client-observed request latency: P50 **4.741041 ms**, P95 **5.155542 ms**, P99 **5.699812 ms**.
 - Existing monitoring internal prediction latency: P50 **3.972729 ms**, P95 **4.283526 ms**, P99 **4.717591 ms**.
 
+P99 is the latency below which 99% of measured requests completed. It matters because slow-tail user experiences can be hidden by an average; a high P99 can reveal occasional requests that are materially slower even when typical requests are fast. These are local TestClient measurements, not production-traffic guarantees.
+
 The current API records monitoring errors only when a caller invokes `record_prediction(error=True)`; valid endpoint requests do not error, so this benchmark observed zero errors. HTTP validation failures are not currently added to the prediction error counter.
 
 ### Uvicorn startup and smoke test
@@ -129,3 +159,30 @@ Using `curl` against the running process returned:
 - `GET /info` → model information for `eta_pipeline` and `cancel_pipeline`, both version `saved-artifact`.
 
 The server was stopped cleanly with Ctrl-C; Uvicorn logged normal shutdown and application shutdown completion.
+
+### Twenty safe JSONL records
+
+The following are the first 20 actual records from the local `logs/predictions.jsonl` file. Each contains exactly the six derived fields required by the logger and no raw request body, customer/order identifier, name, contact detail, API key, or secret was present; no redaction was necessary.
+
+```jsonl
+{"timestamp":"2026-12-07T03:25:04.176748+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":51.332637786865234,"confidence":1.0,"latency_ms":4.853708000155166}
+{"timestamp":"2026-12-07T03:25:04.182505+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.03412457798327718,"confidence":0.9658754220167228,"latency_ms":4.52495799981989}
+{"timestamp":"2026-12-07T03:25:04.188072+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":50.01822280883789,"confidence":1.0,"latency_ms":4.567333000522922}
+{"timestamp":"2026-12-07T03:25:04.193647+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.037896527481004444,"confidence":0.9621034725189955,"latency_ms":4.605084001013893}
+{"timestamp":"2026-12-07T03:25:04.198874+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":59.28240203857422,"confidence":1.0,"latency_ms":4.255124998962856}
+{"timestamp":"2026-12-07T03:25:04.204322+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.02132681534936583,"confidence":0.9786731846506341,"latency_ms":4.543499999272171}
+{"timestamp":"2026-12-07T03:25:04.209918+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":41.80107498168945,"confidence":1.0,"latency_ms":4.613667000739952}
+{"timestamp":"2026-12-07T03:25:04.214987+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.02119522577556424,"confidence":0.9788047742244358,"latency_ms":4.153457999564125}
+{"timestamp":"2026-12-07T03:25:04.219906+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":48.70396041870117,"confidence":1.0,"latency_ms":4.04520899974159}
+{"timestamp":"2026-12-07T03:25:04.224736+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.14750445360061093,"confidence":0.8524955463993891,"latency_ms":4.066749999765307}
+{"timestamp":"2026-12-07T17:42:02.667217+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":51.332637786865234,"confidence":1.0,"latency_ms":4.952125000272645}
+{"timestamp":"2026-12-07T17:42:02.672662+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.03412457798327718,"confidence":0.9658754220167228,"latency_ms":4.338750000897562}
+{"timestamp":"2026-12-07T17:42:02.677814+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":50.01822280883789,"confidence":1.0,"latency_ms":4.271999998309184}
+{"timestamp":"2026-12-07T17:42:02.683048+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.037896527481004444,"confidence":0.9621034725189955,"latency_ms":4.3516250007087365}
+{"timestamp":"2026-12-07T17:42:02.688150+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":59.28240203857422,"confidence":1.0,"latency_ms":4.167082999629201}
+{"timestamp":"2026-12-07T17:42:02.693104+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.02132681534936583,"confidence":0.9786731846506341,"latency_ms":4.123624999920139}
+{"timestamp":"2026-12-07T17:42:02.698278+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":41.80107498168945,"confidence":1.0,"latency_ms":4.355749999376712}
+{"timestamp":"2026-12-07T17:42:02.703155+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.02119522577556424,"confidence":0.9788047742244358,"latency_ms":4.028124996693805}
+{"timestamp":"2026-12-07T17:42:02.708169+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":48.70396041870117,"confidence":1.0,"latency_ms":4.260792000422953}
+{"timestamp":"2026-12-07T17:42:02.713335+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.14750445360061093,"confidence":0.8524955463993891,"latency_ms":4.266291001840727}
+```

@@ -36,12 +36,20 @@ def log_prediction(*, model_version: str, endpoint: str, prediction: Any,
             handle.write(json.dumps(record, separators=(",", ":")) + "\n")
 
 
-def record_prediction(*, flagged: bool = False, latency_ms: float = 0.0,
-                      error: bool = False) -> None:
+def record_prediction(
+    *,
+    flagged: bool = False,
+    latency_ms: float = 0.0,
+    error: bool = False,
+) -> None:
     global _total_predictions, _total_errors
+
     with _lock:
+        if error:
+            _total_errors += 1
+            return
+
         _total_predictions += 1
-        _total_errors += int(error)
         _recent_flags.append(bool(flagged))
         _latencies.append(float(latency_ms))
 

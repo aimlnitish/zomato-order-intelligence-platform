@@ -45,6 +45,16 @@ Prediction logs written by `mlops.monitoring.log_prediction` contain timestamp, 
 
 At threshold 0.10, test-city selection rates are Bengaluru 0.171815, Delhi 0.153333, Hyderabad 0.152582, Mumbai 0.245714, and Pune 0.167019. Demographic-parity difference is **0.093132**; equal-opportunity difference is **0.360502**; selection ratio is **0.620974**, below the 0.80 flag. These are city diagnostics, not protected-group claims; positive counts are small.
 
+City here is a geographic operational segment/proxy, not a protected demographic attribute.
+
+| City | Orders | Actual cancellations | Selection rate | TPR | FPR | Precision |
+|---|---:|---:|---:|---:|---:|---:|
+| Bengaluru | 518 | 33 | 0.171815 | 0.363636 | 0.158763 | 0.134831 |
+| Delhi | 450 | 25 | 0.153333 | 0.600000 | 0.127059 | 0.217391 |
+| Hyderabad | 426 | 29 | 0.152582 | 0.551724 | 0.123426 | 0.246154 |
+| Mumbai | 525 | 29 | 0.245714 | 0.724138 | 0.217742 | 0.162791 |
+| Pune | 473 | 41 | 0.167019 | 0.463415 | 0.138889 | 0.240506 |
+
 | Band | Action | Orders | Per 1,000 | Actual cancellations | FN | FP | Model classification cost (₹) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | <0.10 | No action | 1,961 | 819.816 | 74 | 74 | 0 | 8,880 |

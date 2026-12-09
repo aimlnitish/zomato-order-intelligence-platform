@@ -31,11 +31,11 @@ Status definitions: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `REVIEW`, `VERIFIED
 | WP5-02 | Embeddings, Chroma, retriever comparison | Codex | WP5-01 | VERIFIED | 18-document persisted index, four retrievers, 16-row rank table, and retrieval tests |
 | WP5-03 | Grounded answers and similarity threshold | Codex | WP5-02 | VERIFIED | Eight OOS questions, six-threshold sweep, exact refusal, selected threshold `0.25`, and answer tests |
 | WP5-04 | Input/output guards, harmful content, and judge | Codex | WP5-03 | VERIFIED | `app/guardrails.py`, `prompts/judge_rubric.txt`, `scripts/partD_judge_evaluation.py`, `data/partD_human_grades.json`, `reports/partD_support_assistant.md`; MAE `0.75`, within-one-point `75% (6/8)`, full test suite `47 passed` |
-| WP6-01 | FastAPI and API parity checks | Codex | WP2/WP3/WP5 | NOT STARTED | TestClient startup and 1e-9 parity |
-| WP6-02 | Docker and release gates | Codex | WP6-01 | NOT STARTED | Pass/fail evidence |
-| WP6-03 | Logging, metrics, drift, fairness, privacy | Codex | WP6-01 | NOT STARTED | 200 requests and required tables |
-| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | IN PROGRESS | Part A–D reports updated; Part E model cards, decisions, and README update remain pending |
-| WP7-02 | Fresh clone full reproduction | Codex | All | NOT STARTED | Verification log |
+| WP6-01 | FastAPI and API parity checks | Codex | WP2/WP3/WP5 | VERIFIED | `app/main.py`, `tests/api_checks.py`, five-row 1e-9 parity, validation and injection checks; local Uvicorn smoke test recorded |
+| WP6-02 | Docker and release gates | Codex | WP6-01 | REVIEW | Release gates pass with deliberate failure evidence; Dockerfile/static packaging verified; Docker build/run pending because Docker is unavailable |
+| WP6-03 | Logging, metrics, drift, fairness, privacy | Codex | WP6-01 | VERIFIED | 200-request benchmark, JSONL evidence, drift tables, fairness table and privacy inventory documented |
+| WP7-01 | Reports, model cards, decisions, README | Codex + ChatGPT | All | VERIFIED | Part E model cards, decisions, README and verification log documented; clean-clone verification recorded with 59 tests, release gates and API checks passing; existing project virtual environment reused and dependencies not freshly installed |
+| WP7-02 | Fresh clone full reproduction | Codex | All | VERIFIED | Clean-clone verification recorded: 59 tests, release gates and API checks passed; dependencies were not freshly installed because the existing project virtual environment was reused |
 | WP7-03 | Git audit and public `main` submission | Project owner | WP7-02 | NOT STARTED | >=12 commits / >=8 dates |
 
 ## Blockers and decisions

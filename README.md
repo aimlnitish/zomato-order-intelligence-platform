@@ -14,7 +14,7 @@ Completed:
 - Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation.
 - Part E Phase 1–2 and Task 6: FastAPI serving, release gates, JSONL prediction logging/monitoring, numeric/weather drift analysis, fairness analysis, privacy inventory, model cards, decision records, and proposed human-oversight bands.
 
-Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Live support-resource validation and clean-clone/submission verification remain pending. Docker packaging files are present, but the developer environment has no Docker executable, so a real container build/run remains unverified.
+Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Clean-clone verification recorded 59 tests passing, release gates passing, and API checks passing; the existing project virtual environment was reused and dependencies were not freshly installed. Live support-resource validation and final submission verification remain pending. Docker packaging files are present, but the developer environment has no Docker executable, so a real container build/run remains unverified.
 
 ## Business objectives and decisions
 
@@ -40,24 +40,24 @@ Run commands from the repository root with the project-local environment. The pi
 
 Part D uses the local `transformers`, `sentence-transformers`, ChromaDB, and `rank-bm25` packages. The local models used by the completed work are `Qwen/Qwen2.5-0.5B-Instruct`, `sentence-transformers/all-MiniLM-L6-v2`, and `cross-encoder/ms-marco-MiniLM-L-6-v2`.
 
-Completed workflow scripts:
+Completed workflow scripts (run from the repository root; expected result is a successful script completion and its documented report/artifact output):
 
 ```bash
-.venv/bin/python scripts/partA_clean_and_audit.py
-.venv/bin/python scripts/partA_analysis.py
-.venv/bin/python scripts/partB_eta_features_and_linear_models.py
-.venv/bin/python scripts/partB_eta_tree_models_and_tuning.py
-.venv/bin/python scripts/partB_eta_final_model.py
-.venv/bin/python scripts/partB_cancel_baselines.py
-.venv/bin/python scripts/partB_cancel_model_comparison.py
-.venv/bin/python scripts/partB_cancel_threshold_shap.py
-.venv/bin/python scripts/partB_cancel_final_model.py
-.venv/bin/python scripts/partC_customer_intelligence.py
-.venv/bin/python scripts/partD_triage_evaluation.py
-.venv/bin/python scripts/partD_build_index.py
-.venv/bin/python scripts/partD_retrieval_evaluation.py
-.venv/bin/python -m app.support_answer
-HF_HUB_OFFLINE=1 .venv/bin/python scripts/partD_judge_evaluation.py
+PYTHONPATH=. .venv/bin/python scripts/partA_clean_and_audit.py
+PYTHONPATH=. .venv/bin/python scripts/partA_analysis.py
+PYTHONPATH=. .venv/bin/python scripts/partB_eta_features_and_linear_models.py
+PYTHONPATH=. .venv/bin/python scripts/partB_eta_tree_models_and_tuning.py
+PYTHONPATH=. .venv/bin/python scripts/partB_eta_final_model.py
+PYTHONPATH=. .venv/bin/python scripts/partB_cancel_baselines.py
+PYTHONPATH=. .venv/bin/python scripts/partB_cancel_model_comparison.py
+PYTHONPATH=. .venv/bin/python scripts/partB_cancel_threshold_shap.py
+PYTHONPATH=. .venv/bin/python scripts/partB_cancel_final_model.py
+PYTHONPATH=. .venv/bin/python scripts/partC_customer_intelligence.py
+PYTHONPATH=. .venv/bin/python scripts/partD_triage_evaluation.py
+PYTHONPATH=. .venv/bin/python scripts/partD_build_index.py
+PYTHONPATH=. .venv/bin/python scripts/partD_retrieval_evaluation.py
+PYTHONPATH=. .venv/bin/python -m app.support_answer
+HF_HUB_OFFLINE=1 PYTHONPATH=. .venv/bin/python scripts/partD_judge_evaluation.py
 ```
 
 Focused validation:
@@ -124,11 +124,33 @@ Tracking and evidence: [Capstone Progress Dashboard](docs/project_progress_dashb
 
 ## Pending work
 
-Remaining work is packaging/deployment verification: add and validate Docker packaging if required by the submission, run a clean-clone reproduction, and perform the final submission Git audit. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
+Remaining work is final verification: perform the final submission Git audit and verify the Docker build and runtime when Docker is available. Clean-clone verification is recorded as 59 tests passing, release gates passing, and API checks passing using the existing project virtual environment; dependencies were not freshly installed. The Dockerfile and `.dockerignore` are included, but Docker build/run verification could not be performed in the current environment. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
 
 ## Part E serving, MLOps, and responsible AI
 
 The FastAPI application implements `/`, `/health`, `/info`, `/predict/eta`, `/predict/cancel-risk`, and `/support/ask`. The ETA and cancellation pipelines plus `models/cancel_threshold.json` are loaded once during FastAPI lifespan startup. Pydantic validation enforces the raw serving schema, including positive `items` and the supported weather values. `tests/api_checks.py` checks valid endpoint responses, `422` validation, injection refusal, and five-row API/offline ETA and cancellation-probability parity.
+
+### API examples
+
+Start the service first with the Uvicorn command below. These examples use the actual request schema and a supported seconds-bearing timestamp; prediction values depend on the saved models and the supplied request.
+
+```bash
+curl http://127.0.0.1:8000/health
+# Expected fields: {"status":"ok"}
+
+curl http://127.0.0.1:8000/info
+# Expected fields: model names, versions, and feature lists for eta and cancel
+
+curl -X POST http://127.0.0.1:8000/predict/eta \
+  -H 'Content-Type: application/json' \
+  -d '{"restaurant_id":61,"order_ts":"2026-01-22 18:56:00","city":"Hyderabad","weather":"rain","payment_mode":"card","items":3,"order_value_inr":566.0,"distance_km":3.63,"promo_used":0}'
+# Expected fields: eta_minutes, model_version
+
+curl -X POST http://127.0.0.1:8000/predict/cancel-risk \
+  -H 'Content-Type: application/json' \
+  -d '{"restaurant_id":61,"order_ts":"2026-01-22 18:56:00","city":"Hyderabad","weather":"rain","payment_mode":"card","items":3,"order_value_inr":566.0,"distance_km":3.63,"promo_used":0}'
+# Expected fields: cancel_probability, flag, threshold, model_version
+```
 
 Release gates are implemented in `mlops/pipeline_gates.py`: data quality, saved-model performance, and output validation. `mlops/monitoring.py` writes privacy-conscious JSONL prediction records and reports prediction counts, errors, cancellation flags over the most recent 100 predictions, and P50/P95/P99 latency. `mlops/drift.py` compares numeric inputs with KS/PSI and weather with categorical PSI for unshifted and deliberately shifted data.
 
