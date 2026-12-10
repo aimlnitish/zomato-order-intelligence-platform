@@ -189,3 +189,19 @@ The following are the first 20 actual records from the local `logs/predictions.j
 {"timestamp":"2026-12-07T17:42:02.708169+00:00","model_version":"saved-artifact","endpoint":"/predict/eta","prediction":48.70396041870117,"confidence":1.0,"latency_ms":4.260792000422953}
 {"timestamp":"2026-12-07T17:42:02.713335+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.14750445360061093,"confidence":0.8524955463993891,"latency_ms":4.266291001840727}
 ```
+
+## Latest Docker verification
+
+The image was rebuilt as `zomato-order-intelligence:latest`. The Dockerfile installs dependencies using the PyTorch CPU package index:
+
+```text
+--extra-index-url https://download.pytorch.org/whl/cpu
+```
+
+The previous container was replaced, and a fresh container named `zomato-capstone` was started from the rebuilt image. Container startup completed successfully, with Uvicorn listening on port `8000`.
+
+Observed endpoint evidence:
+
+- `GET /health` returned HTTP `200` with `{"status":"ok"}`.
+- `POST /predict/eta` returned HTTP `200` for the test payload with `restaurant_id=61`, city `Hyderabad`, weather `rain`, `items=3`, order value `566.0`, distance `3.63` km, and `promo_used=0`.
+- ETA response: **51.332637786865234 minutes**; model version: `saved-artifact`.

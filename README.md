@@ -14,7 +14,7 @@ Completed:
 - Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation.
 - Part E Phase 1–2 and Task 6: FastAPI serving, release gates, JSONL prediction logging/monitoring, numeric/weather drift analysis, fairness analysis, privacy inventory, model cards, decision records, and proposed human-oversight bands.
 
-Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Clean-clone verification recorded 59 tests passing, release gates passing, and API checks passing; the existing project virtual environment was reused and dependencies were not freshly installed. Live support-resource validation and final submission verification remain pending. Docker packaging files are present, but the developer environment has no Docker executable, so a real container build/run remains unverified.
+Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Clean-clone verification recorded 59 tests passing, release gates passing, and API checks passing; the existing project virtual environment was reused and dependencies were not freshly installed. Live support-resource validation and final submission verification remain pending. Docker runtime verification was completed on December 10, 2026: the image built successfully with the PyTorch CPU package index, a fresh `zomato-capstone` container started with Uvicorn listening on port 8000, `GET /health` returned HTTP 200 with `{"status":"ok"}`, and the verified `POST /predict/eta` returned HTTP 200 with `eta_minutes=51.332637786865234` and `model_version="saved-artifact"`. Additional earlier local Docker API checks are recorded in [docs/verification_log.md](docs/verification_log.md).
 
 ## Business objectives and decisions
 
@@ -124,7 +124,7 @@ Tracking and evidence: [Capstone Progress Dashboard](docs/project_progress_dashb
 
 ## Pending work
 
-Remaining work is final verification: perform the final submission Git audit and verify the Docker build and runtime when Docker is available. Clean-clone verification is recorded as 59 tests passing, release gates passing, and API checks passing using the existing project virtual environment; dependencies were not freshly installed. The Dockerfile and `.dockerignore` are included, but Docker build/run verification could not be performed in the current environment. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
+Remaining work is the final submission Git audit. Docker build/runtime verification is complete as of December 10, 2026; it included `docker build -t zomato-order-intelligence:latest .`, successful startup of a fresh `zomato-capstone` container, Uvicorn listening on port 8000, `GET /health` returning HTTP 200 with `{"status":"ok"}`, and the verified ETA response described above. Clean-clone verification is recorded as 59 tests passing, release gates passing, and API checks passing using the existing project virtual environment; dependencies were not freshly installed. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
 
 ## Part E serving, MLOps, and responsible AI
 
@@ -199,11 +199,11 @@ PYTHONPATH=. .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 Expected result: Uvicorn serves the API on `0.0.0.0:8000`; support requests additionally require the local retrieval/model resources described above.
 
-Docker packaging is defined by `Dockerfile` and `.dockerignore`. Docker is unavailable in the developer environment, so these commands remain manual verification steps:
+Docker packaging is defined by `Dockerfile` and `.dockerignore`. The Docker build and runtime were verified on December 10, 2026; the Dockerfile uses `--extra-index-url https://download.pytorch.org/whl/cpu` for CPU PyTorch dependencies:
 
 ```bash
-docker build -t zomato-order-intelligence-api .
-docker run --rm -p 8000:8000 zomato-order-intelligence-api
+docker build -t zomato-order-intelligence:latest .
+docker run --name zomato-capstone --rm -p 8000:8000 zomato-order-intelligence:latest
 ```
 
-Expected result: the image builds from the Python 3.12 slim base and Uvicorn serves on port `8000`; neither command was run here.
+Verified result: the image built successfully, a fresh `zomato-capstone` container started successfully, and Uvicorn served on port `8000`. The documented verification evidence is in [docs/verification_log.md](docs/verification_log.md).

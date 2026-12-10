@@ -62,7 +62,7 @@ Few-shot prompting improved accuracy on this fixed sample. This is an observatio
 
 ## Scope
 
-This report covers Part D Task 1 only. Retrieval, RAG, guardrails, and serving remain pending.
+This report documents the complete Part D workflow; the subsequent sections cover retrieval, RAG, guardrails, serving, and judge evaluation.
 
 ## Task 2 — Retrieval index
 
@@ -125,7 +125,7 @@ The four retrievers were evaluated on all 16 records in `data/golden_set.json`. 
 - Query 1 expects `ZPOL-RF-01`. Its measured ranks were dense `2`, BM25 `8`, RRF `3`, and cross-encoder `8`. The likely cause is lexical mismatch or a broad semantic phrase; the measured retrievers that brought it into the top three should be preferred, otherwise the query should use the document's policy term or ID alias.
 - Query 4 expects `ZPOL-DL-01`. Its measured ranks were dense `6`, BM25 `1`, RRF `3`, and cross-encoder `1`. The likely cause is lexical mismatch or a broad semantic phrase; the measured retrievers that brought it into the top three should be preferred, otherwise the query should use the document's policy term or ID alias.
 
-This section covers Task 3 only; RAG, thresholding, guardrails, and judging remain pending.
+This section covers Task 3; the subsequent sections document RAG, thresholding, guardrails, and judging.
 
 ## Task 4 — Grounded answers and similarity guardrail
 
@@ -148,7 +148,7 @@ Selected threshold: `0.25`. Selection maximized combined correct behavior; ties 
 
 A lower threshold answers more golden questions but risks answering unrelated questions. A higher threshold refuses more out-of-scope questions but can reject legitimate questions phrased differently from the corpus. This guardrail is a retrieval-confidence check, not a substitute for the grounded prompt or later input/output safety controls.
 
-This section covers Task 4 only; input guards, output guards, and judge evaluation remain pending.
+This section covers Task 4; the subsequent sections document input/output guards and judge evaluation.
 
 ## Task 5 — Input/output guardrails
 
@@ -213,7 +213,7 @@ The module-level URL allow-list contains `zomato.com` and `help.zomato.com`; exa
 | Read https://sub.zomato.com/policy. | Read https://sub.zomato.com/policy. |
 | No sensitive data or links here. | No sensitive data or links here. |
 
-This section covers Task 5 only. Task 6 judge evaluation and Part E remain pending.
+This section covers Task 5 only. Task 6 judge evaluation follows below, and Part E is documented separately in the Part E report.
 
 ## Task 6 — Judge evaluation and failure analysis
 

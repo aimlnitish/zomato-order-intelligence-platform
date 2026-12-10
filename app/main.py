@@ -79,7 +79,11 @@ def info() -> dict[str, Any]:
 @app.post("/predict/eta")
 def predict_eta(order: OrderRequest, request: Request) -> dict[str, Any]:
     started = perf_counter()
-    prediction = request.app.state.eta_pipeline.predict(_raw_frame(order))[0]
+    try:
+        prediction = request.app.state.eta_pipeline.predict(_raw_frame(order))[0]
+    except Exception:
+        record_prediction(error=True)
+        raise
     latency = (perf_counter() - started) * 1000
     log_prediction(model_version="saved-artifact", endpoint="/predict/eta", prediction=float(prediction), confidence=1.0, latency_ms=latency)
     record_prediction(latency_ms=latency)
@@ -90,8 +94,12 @@ def predict_eta(order: OrderRequest, request: Request) -> dict[str, Any]:
 def predict_cancel_risk(order: OrderRequest, request: Request) -> dict[str, Any]:
     started = perf_counter()
     pipeline = request.app.state.cancel_pipeline
-    probabilities = pipeline.predict_proba(_raw_frame(order))
-    classes = list(pipeline.classes_)
+    try:
+        probabilities = pipeline.predict_proba(_raw_frame(order))
+        classes = list(pipeline.classes_)
+    except Exception:
+        record_prediction(error=True)
+        raise
     positive_index = classes.index(1) if 1 in classes else 1
     probability = float(probabilities[0, positive_index])
     latency = (perf_counter() - started) * 1000

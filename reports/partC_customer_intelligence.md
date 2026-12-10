@@ -135,4 +135,4 @@ Customer profiles are descriptive segments, not causal explanations of behavior.
 
 ## Conclusion
 
-The workflow provides reproducible behavioral segments, three anomaly approaches with sensitivity evidence, and a training-only item-based recommender evaluation. Part C results should be reviewed before any future API or operational integration; Parts D and E remain pending.
+The workflow provides reproducible behavioral segments, three anomaly approaches with sensitivity evidence, and a training-only item-based recommender evaluation. Part C results should be reviewed before any future API or operational integration. Parts D and E are documented separately in their respective reports.

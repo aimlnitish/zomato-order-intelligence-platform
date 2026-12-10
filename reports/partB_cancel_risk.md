@@ -73,7 +73,7 @@ First five test orders in deterministic file order:
 
 ## Task 9–11 conclusions
 
-The default and balanced models use the same split, shared leak-free features, training-derived preprocessing, and threshold 0.5. Class weighting generally shifts the trade-off toward identifying more positives, potentially reducing precision while improving recall; neither setting is universally superior without the later PR-AUC, cost, and threshold analyses. Tasks 12–16 are intentionally not implemented in this phase.
+The default and balanced models use the same split, shared leak-free features, training-derived preprocessing, and threshold 0.5. Class weighting generally shifts the trade-off toward identifying more positives, potentially reducing precision while improving recall; neither setting is universally superior without the later PR-AUC, cost, and threshold analyses. Tasks 12–16 were completed subsequently and are documented in the sections that follow.
 
 ## Cross-validation model comparison
 
@@ -159,7 +159,7 @@ Rules below are from the pruned tree, limited to displayed depth 4:
 
 ## Task 12–13 conclusions
 
-Task 12 compares the five required approaches under identical training-only folds and selects by mean PR-AUC. Task 13 reports the unpruned and training-selected pruned tree, including the root Gini verification and readable rules. Tasks 14–16 remain pending; no threshold optimization, SHAP analysis, final cancellation pipeline, or threshold JSON was created.
+Task 12 compares the five required approaches under identical training-only folds and selects by mean PR-AUC. Task 13 reports the unpruned and training-selected pruned tree, including the root Gini verification and readable rules. Tasks 14–16 were completed subsequently and are documented in the sections that follow.
 
 ## Task 14 — OOF threshold optimization
 
@@ -224,9 +224,9 @@ For the three selected orders, all feature SHAP contributions plus the base valu
 
 SHAP values decompose a model output relative to its expected base value. A positive value increases the raw cancellation-risk output and a negative value decreases it; these values describe associations learned by the XGBoost model, not causes. The explainer is intentionally separate from the selected logistic-regression production candidate.
 
-## Tasks 14–15 conclusions and Task 16 pending
+## Tasks 14–16 conclusions
 
-The threshold was selected from training OOF cost only, then evaluated once on held-out test data. XGBoost SHAP provides global and individual explanations with raw-margin additivity verification. Task 16 remains pending; no final cancellation pipeline was created.
+The threshold was selected from training OOF cost only, then evaluated once on held-out test data. XGBoost SHAP provides global and individual explanations with raw-margin additivity verification. Task 16 was subsequently completed as the final cancellation pipeline artifact documented in the next section.
 
 ## Task 16 — Final cancellation pipeline artifact
 
