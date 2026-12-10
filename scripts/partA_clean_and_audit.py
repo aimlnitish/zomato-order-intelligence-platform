@@ -130,9 +130,11 @@ def main() -> None:
 
 ## Scope
 
-This report covers only Task A1: cleaning, validation, train/test splitting,
-training-only outlier flagging, and training-only imputation. Pandas/NumPy
-comparison, exploratory analysis, and hypothesis tests are not included yet.
+This report covers Task A1: cleaning, validation, train/test splitting,
+training-only outlier flagging, and training-only imputation. The cleaning
+counts below describe the raw dataset and its derived train/test files; the
+analytical statistics and hypothesis tests in the Task A2 section use the
+training set only.
 
 ## Cleaning and dataset counts
 
@@ -202,7 +204,11 @@ only.
 - `data/train_imputed.csv`
 - `data/test_imputed.csv`
 """
-    (reports_dir / "partA_data_audit.md").write_text(report, encoding="utf-8")
+    report_path = reports_dir / "partA_data_audit.md"
+    existing = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
+    marker = "\n## Task A2 Analysis — Training Set Only"
+    suffix = existing[existing.index(marker):] if marker in existing else ""
+    report_path.write_text(report.rstrip() + suffix + "\n", encoding="utf-8")
     print("Wrote reports/partA_data_audit.md")
 
 

@@ -495,9 +495,10 @@ Because at least one normality p-value is below alpha, the selected test was
 p-value: **{_fmt_p(weather_test.pvalue)}**. The result is
 **{'statistically significant' if weather_test.pvalue < ALPHA else 'not statistically significant'}** at alpha 0.05.
 
-A Type I error here would incorrectly conclude that weather affects delivery
-time when the tested distributions do not differ. A Type II error would fail to
-detect a real difference in the tested distributions.
+A Type I error here would incorrectly conclude that the clear-weather and
+rain delivery-time distributions differ when they do not. A Type II error
+would fail to detect a real difference in the tested distributions. This test
+does not establish a causal effect of weather on delivery time.
 
 ### Test 2 — Differences across cities
 

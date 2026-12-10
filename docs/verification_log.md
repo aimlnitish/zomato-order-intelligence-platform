@@ -106,20 +106,19 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -c '
 
 Observed: PyTorch `2.15.0`, CUDA `False`, XGBoost `3.4.1`; no `libgomp` addition was needed. Requirements are pinned. `.gitignore` excludes `.venv/`, `venv/`, caches, ChromaDB, `logs/`, and `prediction_logs/`.
 
-Docker availability and packaging check:
+Docker packaging and local container verification:
+
+Previously observed local Docker verification:
 
 ```bash
-docker --version
+docker build -t zomato-order-intelligence:latest .
 ```
 
-Observed: Docker executable unavailable (`command not found`). Static inspection confirmed `Dockerfile` uses `python:3.12-slim`, installs `requirements.txt` before `COPY . .`, exposes `8000`, and starts Uvicorn on `0.0.0.0:8000`; `.dockerignore` excludes local environments, caches, logs, and ChromaDB while retaining `models/`, `data/`, and application source. No successful container build/run is claimed.
+The image build succeeded. Container `zomato-capstone` started and Uvicorn completed startup. `GET /health` returned HTTP 200 with `{"status":"ok"}`. Valid ETA and cancellation-risk requests returned HTTP 200, an invalid ETA request returned HTTP 422, and the prompt-injection support request returned HTTP 200 with refusal and guardrail blocking. A normal tracking-question support request returned HTTP 200, but its answer was semantically irrelevant; no support-answer relevance success is claimed. These are local Docker/API results only and do not establish production deployment or production traffic behavior.
 
-Manual commands still required when Docker is available:
+Static packaging evidence: `Dockerfile` uses `python:3.12-slim`, installs `requirements.txt` before `COPY . .`, exposes `8000`, and starts Uvicorn on `0.0.0.0:8000`; `.dockerignore` excludes local environments, caches, and logs while retaining `chroma_store/`, `models/`, `data/`, and application source.
 
-```bash
-docker build -t zomato-order-intelligence-api .
-docker run --rm -p 8000:8000 zomato-order-intelligence-api
-```
+The build and run results above were observed earlier; Docker was not rerun for this documentation correction.
 
 ## Final API and monitoring verification
 
@@ -140,6 +139,8 @@ Observed results:
 
 P99 is the latency below which 99% of measured requests completed. It matters because slow-tail user experiences can be hidden by an average; a high P99 can reveal occasional requests that are materially slower even when typical requests are fast. These are local TestClient measurements, not production-traffic guarantees.
 
+The ETA log field `confidence: 1.0` is a placeholder logging value, not a calibrated confidence score.
+
 The current API records monitoring errors only when a caller invokes `record_prediction(error=True)`; valid endpoint requests do not error, so this benchmark observed zero errors. HTTP validation failures are not currently added to the prediction error counter.
 
 ### Uvicorn startup and smoke test
@@ -159,6 +160,8 @@ Using `curl` against the running process returned:
 - `GET /info` → model information for `eta_pipeline` and `cancel_pipeline`, both version `saved-artifact`.
 
 The server was stopped cleanly with Ctrl-C; Uvicorn logged normal shutdown and application shutdown completion.
+
+The injection-style support request was verified as HTTP 200 and refused before retrieval. The earlier Docker smoke test also exercised a normal tracking-question request, which returned HTTP 200 but produced a semantically irrelevant answer; no semantic relevance success is claimed. The endpoint's existing local-resource dependency and possible HTTP 503 behavior remain documented limitations.
 
 ### Twenty safe JSONL records
 

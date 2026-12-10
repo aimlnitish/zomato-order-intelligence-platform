@@ -12,6 +12,8 @@ from app.guardrails import (
     level2_heuristic_check,
     sanitize_output,
 )
+from guardrails.input_guard import apply_input_guard as top_level_input_guard
+from guardrails.output_guard import sanitize_output as top_level_output_guard
 
 
 def test_injection_has_ten_attacks_and_ten_benign_cases():
@@ -62,3 +64,8 @@ def test_output_redaction_and_url_allowlist():
 def test_url_subdomain_matching_is_exact():
     assert "[LINK_REMOVED]" in sanitize_output("https://notzomato.com/path")
     assert "https://sub.zomato.com/path" in sanitize_output("https://sub.zomato.com/path")
+
+
+def test_top_level_guardrails_reexport_canonical_app_checks():
+    assert top_level_input_guard is apply_input_guard
+    assert top_level_output_guard is sanitize_output
