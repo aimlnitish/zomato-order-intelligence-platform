@@ -14,7 +14,7 @@ Completed:
 - Part D Tasks 1–6: ticket triage, persisted help-center embeddings, four retrieval strategies, grounded answers, dense-similarity threshold evaluation, input/output/harmful-content guardrails, and five-dimension judge evaluation.
 - Part E Phase 1–2 and Task 6: FastAPI serving, release gates, JSONL prediction logging/monitoring, numeric/weather drift analysis, fairness analysis, privacy inventory, model cards, decision records, and proposed human-oversight bands.
 
-Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Clean-clone verification recorded 59 tests passing, release gates passing, and API checks passing; the existing project virtual environment was reused and dependencies were not freshly installed. Live support-resource validation and final submission verification remain pending. Docker runtime verification was completed on December 10, 2026: the image built successfully with the PyTorch CPU package index, a fresh `zomato-capstone` container started with Uvicorn listening on port 8000, `GET /health` returned HTTP 200 with `{"status":"ok"}`, and the verified `POST /predict/eta` returned HTTP 200 with `eta_minutes=51.332637786865234` and `model_version="saved-artifact"`. Additional earlier local Docker API checks are recorded in [docs/verification_log.md](docs/verification_log.md).
+Parts A–D and the implemented Part E API/MLOps/responsible-AI scope are complete. Historical Docker and local API evidence is retained in [docs/verification_log.md](docs/verification_log.md); no Docker rebuild is claimed by the current remediation. Live support-resource validation and final submission verification remain pending. Development dependencies are installed from `requirements.txt` into the project `.venv` when reproducing locally.
 
 ## Business objectives and decisions
 
@@ -52,6 +52,7 @@ PYTHONPATH=. .venv/bin/python scripts/partB_cancel_baselines.py
 PYTHONPATH=. .venv/bin/python scripts/partB_cancel_model_comparison.py
 PYTHONPATH=. .venv/bin/python scripts/partB_cancel_threshold_shap.py
 PYTHONPATH=. .venv/bin/python scripts/partB_cancel_final_model.py
+PYTHONPATH=. .venv/bin/python scripts/partB_neural_challenger.py
 PYTHONPATH=. .venv/bin/python scripts/partC_customer_intelligence.py
 PYTHONPATH=. .venv/bin/python scripts/partD_triage_evaluation.py
 PYTHONPATH=. .venv/bin/python scripts/partD_build_index.py
@@ -85,6 +86,29 @@ zomato_capstone_project_docs/ original requirements and planning documents
 ```
 
 ## Data and artifacts
+
+### `orders.csv` data dictionary
+
+| Column | Description |
+|---|---|
+| `order_id` | Unique order identifier. |
+| `customer_id` | Customer identifier associated with the order. |
+| `restaurant_id` | Restaurant identifier associated with the order. |
+| `order_ts` | Order timestamp. |
+| `city` | Customer/order city. |
+| `items` | Number of items in the order. |
+| `order_value_inr` | Order value in Indian rupees. |
+| `distance_km` | Delivery distance in kilometers. |
+| `prep_time_min` | Restaurant preparation time in minutes. |
+| `rider_load` | Rider workload indicator at order time. |
+| `weather` | Weather category during the order. |
+| `payment_mode` | Payment method used. |
+| `promo_used` | Binary promotion-used indicator. |
+| `delivery_time_min` | Delivery duration in minutes. |
+| `cancelled` | Binary cancellation target. |
+| `refund_issued` | Binary refund indicator. |
+
+Supporting generated datasets: `restaurants.csv` contains restaurant metadata; `customers.csv` contains customer behavioral summaries; `interactions.csv` contains user–restaurant ratings; `anomaly_truth.csv` contains known anomalous order IDs; `tickets.csv` contains labeled support tickets; `help_center.json` contains support-policy documents; `golden_set.json` contains retrieval questions and expected documents; and `oos_questions.json` contains out-of-scope retrieval questions. The `train`/`test` CSVs and imputed variants are derived Part A split and preprocessing artifacts.
 
 - `data/train.csv`, `data/test.csv`: the shared Part A split with source missing values retained.
 - `data/train_imputed.csv`, `data/test_imputed.csv`: Part A training-only imputed outputs.
@@ -124,11 +148,11 @@ Tracking and evidence: [Capstone Progress Dashboard](docs/project_progress_dashb
 
 ## Pending work
 
-Remaining work is the final submission Git audit. Docker build/runtime verification is complete as of December 10, 2026; it included `docker build -t zomato-order-intelligence:latest .`, successful startup of a fresh `zomato-capstone` container, Uvicorn listening on port 8000, `GET /health` returning HTTP 200 with `{"status":"ok"}`, and the verified ETA response described above. Clean-clone verification is recorded as 59 tests passing, release gates passing, and API checks passing using the existing project virtual environment; dependencies were not freshly installed. The current verification evidence is recorded in [docs/verification_log.md](docs/verification_log.md).
+Remaining work is the final submission Git audit. Historical Docker and local API evidence is retained in [docs/verification_log.md](docs/verification_log.md); no Docker rebuild is claimed by the current remediation. Development dependencies are installed from `requirements.txt` into the project `.venv` when reproducing locally. The focused checks below do not require downloading support models when resource-dependent support calls are mocked.
 
 ## Part E serving, MLOps, and responsible AI
 
-The FastAPI application implements `/`, `/health`, `/info`, `/predict/eta`, `/predict/cancel-risk`, and `/support/ask`. The ETA and cancellation pipelines plus `models/cancel_threshold.json` are loaded once during FastAPI lifespan startup. Pydantic validation enforces the raw serving schema, including positive `items` and the supported weather values. `tests/api_checks.py` checks valid endpoint responses, `422` validation, injection refusal, and five-row API/offline ETA and cancellation-probability parity.
+The FastAPI application implements `/`, `/health`, `/info`, `/predict/eta`, `/predict/cancel-risk`, and `/support/ask`. The ETA and cancellation pipelines plus `models/cancel_threshold.json` are loaded once during FastAPI lifespan startup. Pydantic validation enforces positive `items`, non-negative order value, positive distance, binary `promo_used`, and supported weather values. Input and output guardrails live in `app/guardrails.py`; the top-level `guardrails/` package re-exports the canonical checks. `tests/api_checks.py` checks valid endpoint responses, `422` validation, injection refusal, and five-row API/offline ETA and cancellation-probability parity.
 
 ### API examples
 
@@ -158,7 +182,7 @@ Task 6 evidence is in `scripts/partE_responsible_ai.py` and `docs/decisions.md`.
 
 ## Part E commands
 
-Run from the repository root. The setup command installs the pinned versions from `requirements.txt`; it was not rerun during the documentation-only verification pass.
+Run from the repository root. The setup command installs the pinned development and runtime dependencies from `requirements.txt` into `.venv`; run it when preparing a fresh development environment. It was not rerun during this remediation.
 
 ```bash
 python3 -m venv .venv
@@ -171,7 +195,7 @@ Expected result: a project-local environment with the pinned requirements instal
 PYTHONPATH=. .venv/bin/python tests/api_checks.py
 ```
 
-Expected result: endpoint, validation, five-row parity, and injection-refusal checks pass.
+Expected result: endpoint, numeric and binary validation, five-row parity, injection-refusal, inference-error monitoring, and logging-failure resilience checks pass.
 
 ```bash
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m pytest -q

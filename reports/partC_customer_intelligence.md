@@ -23,7 +23,7 @@ The four features are `monthly_orders`, `avg_order_value_inr`, `promo_share`, an
 | 6 | 702.148664 | 0.028165 |
 | 7 | 667.213076 | 0.028165 |
 
-    The Dunn index was implemented as the minimum Euclidean distance between points in different clusters divided by the maximum Euclidean distance between points within any cluster. K=3 was selected because the computed WCSS elbow and Dunn-index comparison support it. The computed relative WCSS comparison identifies K=2 as the elbow; among nearby candidates, K=3 has the strongest Dunn-index support.
+The Dunn index was implemented as the minimum Euclidean distance between points in different clusters divided by the maximum Euclidean distance between points within any cluster. WCSS drops sharply from K=2 to K=3 and then flattens, so the elbow is best described as the K=2-to-K=3 transition rather than an unambiguous K=3 optimum. K=3 was retained as the selected solution because it is the first post-elbow candidate and has the strongest Dunn index, while also producing interpretable profiles.
 
 ## Segment Profiles
 
@@ -78,7 +78,7 @@ Z-score flags use `abs(z)>3` on `order_value_inr`; IQR uses the standard 1.5×IQ
 | 0.010000 | 120 | 117 | 0.975000 | 0.975000 | 0.975000 |
 | 0.020000 | 240 | 120 | 0.500000 | 1.000000 | 0.666667 |
 
-The preferred deployment approach is Isolation Forest at contamination **0.01**: it flags 120 orders, reaches precision **0.975**, recall **0.975**, and F1 **0.975**, while 0.005 misses half the truth positives and 0.02 doubles the alert volume with precision 0.500. Use it as a review signal rather than automatic rejection, with monitoring and recalibration against reviewed outcomes.
+Isolation Forest at contamination **0.01** is the preferred review signal: it flags 120 orders with precision **0.975**, recall **0.975**, and F1 **0.975**; 0.005 misses half the truth positives, while 0.02 doubles alerts and lowers precision to 0.500. The perfect Z-score result is specific to this labeled synthetic sample and its order-value construction, not evidence that Z-score is generally superior. Use Isolation Forest for review, not automatic rejection, with recalibration against reviewed outcomes.
 
 ## Z-score Limitations
 
@@ -86,7 +86,7 @@ The existing Part A analysis reports training-set order-value skewness of **10.5
 
 ## Recommendation System
 
-The interaction matrix contains 2991 users and 80 restaurants in training, with sparsity **0.934157**. A reproducible 80/20 holdout used `train_test_split(..., random_state=42)`. User means and item similarities were computed from training ratings only.
+The full interaction file contains 19,693 ratings over a 3,000-user by 80-restaurant universe, so full-interaction sparsity is approximately **91.8%**. After the reproducible 80/20 holdout, the training matrix contains 2,991 users and 80 restaurants with sparsity **0.934157**. User means and item similarities were computed from training ratings only; this sparsity limits overlapping neighborhoods, increases cold-start/fallback use, and helps explain why offline recommendation quality remains modest.
 
 Ratings were user-mean-centered, missing entries were treated as zero for item-item cosine similarity, and prediction used at most the 10 highest positive-similarity neighbors. Similarity ties use smaller `restaurant_id`; no-positive-neighbor predictions fall back to the user mean, and users without training ratings fall back to the global training mean.
 

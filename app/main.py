@@ -2,10 +2,12 @@
 
 from contextlib import asynccontextmanager
 import json
+import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import joblib
+from chromadb.errors import NotFoundError as ChromaNotFoundError
 import pandas as pd
 from time import perf_counter
 from fastapi import FastAPI, HTTPException, Request
@@ -13,6 +15,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app import guardrails, support_answer
 from mlops.monitoring import log_prediction, record_prediction
+
+
+logger = logging.getLogger(__name__)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,9 +35,9 @@ class OrderRequest(BaseModel):
     weather: str = Field(pattern=r"^(clear|rain|heavy_rain)$")
     payment_mode: str
     items: int = Field(ge=1)
-    order_value_inr: float
-    distance_km: float
-    promo_used: int
+    order_value_inr: float = Field(ge=0)
+    distance_km: float = Field(gt=0)
+    promo_used: Literal[0, 1]
 
 
 class SupportRequest(BaseModel):
@@ -85,7 +90,10 @@ def predict_eta(order: OrderRequest, request: Request) -> dict[str, Any]:
         record_prediction(error=True)
         raise
     latency = (perf_counter() - started) * 1000
-    log_prediction(model_version="saved-artifact", endpoint="/predict/eta", prediction=float(prediction), confidence=1.0, latency_ms=latency)
+    try:
+        log_prediction(model_version="saved-artifact", endpoint="/predict/eta", prediction=float(prediction), confidence=1.0, latency_ms=latency)
+    except OSError:
+        logger.exception("Failed to write ETA prediction log")
     record_prediction(latency_ms=latency)
     return {"eta_minutes": float(prediction), "model_version": "saved-artifact"}
 
@@ -104,7 +112,10 @@ def predict_cancel_risk(order: OrderRequest, request: Request) -> dict[str, Any]
     probability = float(probabilities[0, positive_index])
     latency = (perf_counter() - started) * 1000
     threshold = request.app.state.cancel_threshold
-    log_prediction(model_version="saved-artifact", endpoint="/predict/cancel-risk", prediction=probability, confidence=max(probability, 1 - probability), latency_ms=latency)
+    try:
+        log_prediction(model_version="saved-artifact", endpoint="/predict/cancel-risk", prediction=probability, confidence=max(probability, 1 - probability), latency_ms=latency)
+    except OSError:
+        logger.exception("Failed to write cancellation prediction log")
     record_prediction(flagged=probability >= threshold, latency_ms=latency)
     return {
         "cancel_probability": probability,
@@ -124,10 +135,25 @@ def support_ask(payload: SupportRequest) -> dict[str, Any]:
             "sources": [],
             "guardrail": {"input": input_guard, "output": {"action": "not_run"}, "decision": "refused"},
         }
+    harmful = guardrails.handle_harmful_content(payload.question)
+    if harmful["action"] != "allow":
+        blocked = harmful["action"] == "block"
+        return {
+            "answer": harmful["response"],
+            "refused": blocked,
+            "sources": [],
+            "guardrail": {
+                "input": input_guard,
+                "harmful_content": {"action": harmful["action"]},
+                "output": {"action": "not_run"},
+                "decision": "refused" if blocked else "supportive",
+            },
+        }
     try:
         trace = support_answer.answer_with_trace(payload.question)
-    except (FileNotFoundError, ImportError, OSError) as exc:
-        raise HTTPException(status_code=503, detail=f"Support resources unavailable: {exc}") from exc
+    except (ChromaNotFoundError, FileNotFoundError, ImportError, OSError) as exc:
+        logger.exception("Support resources unavailable")
+        raise HTTPException(status_code=503, detail="Support resources unavailable.") from exc
     answer = guardrails.sanitize_output(str(trace["answer"]))
     refused = answer == support_answer.REFUSAL or trace.get("guardrail_outcome") == "refused"
     return {

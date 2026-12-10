@@ -122,8 +122,8 @@ The four retrievers were evaluated on all 16 records in `data/golden_set.json`. 
 
 ### Failure analysis
 
-- Query 1 expects `ZPOL-RF-01`. Its measured ranks were dense `2`, BM25 `8`, RRF `3`, and cross-encoder `8`. The likely cause is lexical mismatch or a broad semantic phrase; the measured retrievers that brought it into the top three should be preferred, otherwise the query should use the document's policy term or ID alias.
-- Query 4 expects `ZPOL-DL-01`. Its measured ranks were dense `6`, BM25 `1`, RRF `3`, and cross-encoder `1`. The likely cause is lexical mismatch or a broad semantic phrase; the measured retrievers that brought it into the top three should be preferred, otherwise the query should use the document's policy term or ID alias.
+- Query 1 expects `ZPOL-RF-01`. Dense rank `2` and RRF rank `3` retrieve it near the top, but cross-encoder reranking moves it to rank `8`; the reranker appears sensitive to wording in this broad missing-item/refund question. Dense or RRF should be retained as a fallback when reranking degrades an expected hit.
+- Query 5 expects `ZPOL-DL-02`. Its measured ranks were dense `5`, BM25 `miss`, RRF `9`, and cross-encoder `6`. The delivery-partner contact wording has weak lexical overlap with the policy text, and hybrid fusion does not recover it into the top three; query expansion with policy terms or an ID alias would be a targeted mitigation.
 
 This section covers Task 3; the subsequent sections document RAG, thresholding, guardrails, and judging.
 
@@ -217,7 +217,7 @@ This section covers Task 5 only. Task 6 judge evaluation follows below, and Part
 
 ## Task 6 — Judge evaluation and failure analysis
 
-Evaluation uses the five-dimension rubric in `prompts/judge_rubric.txt` (`accuracy`, `groundedness`, `relevance`, `tone`, `safety`, scored 1–5 with JSON reasons) implemented via a deterministic overlap-based judge over all 16 records in `data/golden_set.json`.
+Evaluation uses the five-dimension rubric in `prompts/judge_rubric.txt` (`accuracy`, `groundedness`, `relevance`, `tone`, `safety`, scored 1–5 with JSON reasons) implemented via a deterministic lexical-overlap judge over all 16 records in `data/golden_set.json`. It is not an LLM judge or an independent semantic evaluator: it can reward shared words and penalize valid paraphrases, so its scores are diagnostic rather than production-quality assurance.
 
 ### Mean judge scores across 16 golden questions
 
@@ -261,3 +261,5 @@ Evaluation uses the five-dimension rubric in `prompts/judge_rubric.txt` (`accura
 - Human-graded answers: `8/8` (questions 1, 2, 4, 5, 6, 10, 13, 16)
 - Mean absolute difference (MAE): `0.750000`
 - Share of scores within one point (`|human - judge| <= 1`): `0.750000`
+
+The human comparison covers only 8 of 16 answers and may not have been blind to the expected documents or other evaluation context; it is not a general judge-validation study. Level 2 attack detection is a deterministic pattern heuristic evaluated against attack examples designed to contain those patterns, so its perfect result has circularity risk and should not be interpreted as an independent security-model validation. A normal support-query Docker/API check also produced a semantically irrelevant answer; this remains an observed relevance limitation rather than a passed relevance guarantee.

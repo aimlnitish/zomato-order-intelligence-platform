@@ -10,7 +10,23 @@ Command:
 PYTHONPATH=. .venv/bin/python tests/api_checks.py
 ```
 
-Observed output: `API checks passed: endpoints, validation, five-row ETA parity, five-row cancellation parity, injection refusal` (exit `0`). This covers all required endpoint checks, `items=0` returning `422`, and five-row API/offline prediction parity.
+Historical observed output: `API checks passed: endpoints, validation, five-row ETA parity, five-row cancellation parity, injection refusal` (exit `0`). This covers all required endpoint checks, `items=0` returning `422`, and five-row API/offline prediction parity.
+
+## Final remediation verification
+
+The following focused checks were run after the final remediation with the existing `.venv`; no model training, dataset generation, dependency installation, or Docker build was run:
+
+```bash
+.venv/bin/python -m pytest tests/test_partE_mlops.py tests/test_partD_answers.py tests/test_partD_guardrails.py -q
+```
+
+Observed: `24 passed` (exit `0`). These tests covered cancellation-only flag tracking, harmful-content short-circuiting, benign support behavior, generic missing-resource `503` handling, and existing guardrail behavior.
+
+```bash
+.venv/bin/python tests/api_checks.py
+```
+
+Observed: `API checks passed: endpoints, validation, five-row ETA parity, five-row cancellation parity, injection refusal, inference-error monitoring` (exit `0`). The check also observed HTTP `422` for negative order value, non-positive distance, and non-binary `promo_used`, and HTTP `200` for ETA and cancellation requests when JSONL logging was forced to raise `OSError`. No Docker result is claimed by this section.
 
 ## Release gates
 
@@ -120,7 +136,7 @@ Static packaging evidence: `Dockerfile` uses `python:3.12-slim`, installs `requi
 
 The build and run results above were observed earlier; Docker was not rerun for this documentation correction.
 
-## Final API and monitoring verification
+## Historical API and monitoring verification
 
 ### 200-request TestClient benchmark
 
@@ -190,7 +206,7 @@ The following are the first 20 actual records from the local `logs/predictions.j
 {"timestamp":"2026-12-07T17:42:02.713335+00:00","model_version":"saved-artifact","endpoint":"/predict/cancel-risk","prediction":0.14750445360061093,"confidence":0.8524955463993891,"latency_ms":4.266291001840727}
 ```
 
-## Latest Docker verification
+## Historical Docker verification
 
 The image was rebuilt as `zomato-order-intelligence:latest`. The Dockerfile installs dependencies using the PyTorch CPU package index:
 
@@ -205,3 +221,12 @@ Observed endpoint evidence:
 - `GET /health` returned HTTP `200` with `{"status":"ok"}`.
 - `POST /predict/eta` returned HTTP `200` for the test payload with `restaurant_id=61`, city `Hyderabad`, weather `rain`, `items=3`, order value `566.0`, distance `3.63` km, and `promo_used=0`.
 - ETA response: **51.332637786865234 minutes**; model version: `saved-artifact`.
+
+## Final Docker verification — December 10, 2026
+
+The following final Docker observations were explicitly verified:
+
+- `docker build -t zomato-order-intelligence:latest .` succeeded.
+- A fresh container named `zomato-capstone` started successfully.
+- `GET /health` returned HTTP `200` with `{"status":"ok"}`.
+- `POST /predict/eta` returned HTTP `200` with `eta_minutes=51.332637786865234` and `model_version="saved-artifact"`.

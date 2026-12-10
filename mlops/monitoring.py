@@ -38,7 +38,7 @@ def log_prediction(*, model_version: str, endpoint: str, prediction: Any,
 
 def record_prediction(
     *,
-    flagged: bool = False,
+    flagged: bool | None = None,
     latency_ms: float = 0.0,
     error: bool = False,
 ) -> None:
@@ -50,7 +50,8 @@ def record_prediction(
             return
 
         _total_predictions += 1
-        _recent_flags.append(bool(flagged))
+        if flagged is not None:
+            _recent_flags.append(bool(flagged))
         _latencies.append(float(latency_ms))
 
 

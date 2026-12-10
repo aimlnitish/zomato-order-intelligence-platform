@@ -53,6 +53,19 @@ def test_metrics_last_100_and_percentiles():
     }
 
 
+def test_mixed_eta_and_cancellation_traffic_tracks_flags_only_for_cancellation():
+    monitoring.reset_metrics()
+    monitoring.record_prediction(latency_ms=2.0)
+    monitoring.record_prediction(flagged=True, latency_ms=3.0)
+    monitoring.record_prediction(latency_ms=4.0)
+    monitoring.record_prediction(flagged=False, latency_ms=5.0)
+
+    summary = monitoring.metrics_summary()
+    assert summary["total_predictions"] == 4
+    assert summary["cancellation_flagged_share_last_100"] == 0.5
+    assert summary["latency_ms"]["p50"] == 3.5
+
+
 def test_monitoring_errors_do_not_count_as_successful_predictions():
     monitoring.reset_metrics()
 
